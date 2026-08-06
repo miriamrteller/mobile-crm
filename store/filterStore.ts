@@ -1,0 +1,28 @@
+import { create } from 'zustand';
+
+import { EMPTY_FILTERS, type ContactFilters, type TriState } from '../lib/filterContacts';
+import type { Channel, Stage } from '../types/contact';
+
+interface FilterStore {
+  filters: ContactFilters;
+  toggleStage: (stage: Stage) => void;
+  toggleChannel: (channel: Channel) => void;
+  setPreviousClient: (state: TriState) => void;
+  setMarketingConsent: (state: TriState) => void;
+  reset: () => void;
+}
+
+function toggleInList<T>(list: T[], value: T): T[] {
+  return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
+}
+
+export const useFilterStore = create<FilterStore>((set) => ({
+  filters: EMPTY_FILTERS,
+  toggleStage: (stage) =>
+    set((s) => ({ filters: { ...s.filters, stages: toggleInList(s.filters.stages, stage) } })),
+  toggleChannel: (channel) =>
+    set((s) => ({ filters: { ...s.filters, channels: toggleInList(s.filters.channels, channel) } })),
+  setPreviousClient: (state) => set((s) => ({ filters: { ...s.filters, previousClient: state } })),
+  setMarketingConsent: (state) => set((s) => ({ filters: { ...s.filters, marketingConsent: state } })),
+  reset: () => set({ filters: EMPTY_FILTERS }),
+}));
