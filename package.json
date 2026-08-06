@@ -21,6 +21,8 @@
     "@types/jest": "^30.0.0",
     "@types/react": "~19.2.2",
     "cross-env": "^10.1.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~57.0.1",
     "jest": "^29.7.0",
     "jest-expo": "^57.0.3",
     "typescript": "~6.0.3"
@@ -35,6 +37,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "test": "jest",
+    "check": "npm run typecheck && npm run lint && npm test",
     "tokens:sync": "node scripts/sync-tokens.mjs",
     "deploy:crm": "expo export --platform web && node scripts/deploy-crm.mjs"
   },

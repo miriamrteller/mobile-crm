@@ -1,5 +1,5 @@
 import React from 'react';
-import { GestureResponderEvent, PanResponder, StyleSheet, Text, View } from 'react-native';
+import { GestureResponderEvent, StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from '../theme/ThemeProvider';
 
@@ -15,27 +15,16 @@ export function AlphabetIndexRail({ letters, activeLetter, onSelect }: Props) {
   const railRef = React.useRef<View>(null);
   const layoutRef = React.useRef({ y: 0, height: 1 });
 
-  const letterAt = (pageY: number): string | null => {
+  // The View responder props below are the raw system PanResponder wraps; using
+  // them directly keeps every handler closing over current props (no stale
+  // gestures) and keeps ref reads inside event handlers, where they belong.
+  const handleTouch = (e: GestureResponderEvent) => {
     const { y, height } = layoutRef.current;
-    const ratio = (pageY - y) / height;
+    const ratio = (e.nativeEvent.pageY - y) / height;
     const index = Math.min(letters.length - 1, Math.max(0, Math.floor(ratio * letters.length)));
-    return letters[index] ?? null;
+    const letter = letters[index] ?? null;
+    if (letter) onSelect(letter);
   };
-
-  const panResponder = React.useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: () => true,
-      onPanResponderGrant: (e: GestureResponderEvent) => {
-        const letter = letterAt(e.nativeEvent.pageY);
-        if (letter) onSelect(letter);
-      },
-      onPanResponderMove: (e: GestureResponderEvent) => {
-        const letter = letterAt(e.nativeEvent.pageY);
-        if (letter) onSelect(letter);
-      },
-    })
-  ).current;
 
   return (
     <View
@@ -57,7 +46,10 @@ export function AlphabetIndexRail({ letters, activeLetter, onSelect }: Props) {
         });
       }}
       style={styles.rail}
-      {...panResponder.panHandlers}
+      onStartShouldSetResponder={() => true}
+      onMoveShouldSetResponder={() => true}
+      onResponderGrant={handleTouch}
+      onResponderMove={handleTouch}
     >
       {letters.map((letter) => (
         <Text

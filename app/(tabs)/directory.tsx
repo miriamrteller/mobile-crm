@@ -27,7 +27,7 @@ export default function AZDirectoryScreen() {
   const listRef = useRef<SectionList<Contact>>(null);
 
   const effectiveStatus = preview === 'loading' ? 'loading' : preview === 'error' ? 'error' : preview === 'empty' ? 'ready' : status;
-  const effectiveContacts = preview === 'empty' ? [] : contacts;
+  const effectiveContacts = useMemo(() => (preview === 'empty' ? [] : contacts), [preview, contacts]);
   const effectiveTotal = preview === 'empty' ? 0 : allContacts.length;
   const hasActiveFilters = JSON.stringify(filters) !== JSON.stringify({ stages: [], channels: [], previousClient: 'any', marketingConsent: 'any' });
 

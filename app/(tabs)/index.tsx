@@ -30,7 +30,7 @@ export default function ContactListScreen() {
 
   const { status, allContacts, contacts, retry } = useContacts(preview === 'error');
   const effectiveStatus = preview === 'loading' ? 'loading' : preview === 'error' ? 'error' : preview === 'empty' ? 'ready' : status;
-  const effectiveContacts = preview === 'empty' ? [] : contacts;
+  const effectiveContacts = useMemo(() => (preview === 'empty' ? [] : contacts), [preview, contacts]);
   const effectiveTotal = preview === 'empty' ? 0 : allContacts.length;
 
   const sections = useMemo(() => groupContacts(effectiveContacts, groupBy), [effectiveContacts, groupBy]);
