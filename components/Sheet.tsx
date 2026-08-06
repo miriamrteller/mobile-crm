@@ -1,6 +1,7 @@
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
+import { PHONE_FRAME_MAX_WIDTH } from '../theme/layout';
 import { useTheme } from '../theme/ThemeProvider';
 
 interface Props {
@@ -41,7 +42,14 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingHorizontal: 20,
     ...Platform.select({
-      web: { boxShadow: '0px -12px 32px -6px rgba(15,18,41,0.22), 0px -1px 1px 0px rgba(15,18,41,0.14)' },
+      // Modals mount at viewport level, so the sheet constrains itself to the
+      // web demo's phone frame rather than spanning a desktop window.
+      web: {
+        boxShadow: '0px -12px 32px -6px rgba(15,18,41,0.22), 0px -1px 1px 0px rgba(15,18,41,0.14)',
+        width: '100%',
+        maxWidth: PHONE_FRAME_MAX_WIDTH,
+        alignSelf: 'center',
+      },
       default: { shadowColor: '#0f1229', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.22, shadowRadius: 16, elevation: 12 },
     }),
   },

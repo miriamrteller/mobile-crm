@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { PHONE_FRAME_MAX_WIDTH } from '../theme/layout';
 import { useTheme } from '../theme/ThemeProvider';
 
 export type PreviewState = 'auto' | 'loading' | 'error' | 'empty';
@@ -33,6 +34,8 @@ export function PreviewStateMenu({ value, onChange }: { value: PreviewState; onC
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={styles.backdrop} accessibilityLabel="Close" accessibilityRole="button" onPress={() => setOpen(false)} />
+        {/* Anchor the dropdown inside the web demo's phone frame, not the viewport edge. */}
+        <View pointerEvents="box-none" style={styles.frameAnchor}>
         <View style={styles.menuWrap}>
           <View
             accessibilityRole="radiogroup"
@@ -58,6 +61,7 @@ export function PreviewStateMenu({ value, onChange }: { value: PreviewState; onC
               );
             })}
           </View>
+        </View>
         </View>
       </Modal>
     </>
@@ -85,6 +89,12 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFill,
+  },
+  frameAnchor: {
+    ...StyleSheet.absoluteFill,
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: PHONE_FRAME_MAX_WIDTH,
   },
   menuWrap: {
     position: 'absolute',

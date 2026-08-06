@@ -1,7 +1,9 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
 
+import { PHONE_FRAME_MAX_WIDTH } from '../theme/layout';
 import { ThemeProvider, useTheme } from '../theme/ThemeProvider';
 
 function RootStack() {
@@ -28,12 +30,16 @@ function RootStack() {
   return (
     <NavigationThemeProvider value={navTheme}>
       <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: tokens.surfaceContainerLowest },
-        }}
-      />
+      <View style={[styles.gutter, { backgroundColor: tokens.surfaceDim }]}>
+        <View style={[styles.phoneFrame, { backgroundColor: tokens.surfaceContainerLowest, borderColor: tokens.outlineVariant }]}>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: tokens.surfaceContainerLowest },
+            }}
+          />
+        </View>
+      </View>
     </NavigationThemeProvider>
   );
 }
@@ -45,3 +51,25 @@ export default function RootLayout() {
     </ThemeProvider>
   );
 }
+
+// The design system targets dense data on SMALL screens (375dp Figma frames),
+// so on web the app is pinned to a centered phone-width frame instead of
+// stretching across a desktop viewport. Native ignores the constraint.
+const styles = StyleSheet.create({
+  gutter: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  phoneFrame: {
+    flex: 1,
+    width: '100%',
+    ...Platform.select({
+      web: {
+        maxWidth: PHONE_FRAME_MAX_WIDTH,
+        borderLeftWidth: StyleSheet.hairlineWidth,
+        borderRightWidth: StyleSheet.hairlineWidth,
+      },
+      default: {},
+    }),
+  },
+});
