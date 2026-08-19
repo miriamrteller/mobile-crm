@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatDate, formatDealValue, formatShortDate } from '../lib/formatters';
+import { useCurrency } from '../store/currencyStore';
 import { useTheme } from '../theme/ThemeProvider';
 import type { Contact } from '../types/contact';
 import { Button } from './Button';
@@ -18,14 +19,14 @@ interface Props {
   onLogActivity?: (contact: Contact) => void;
 }
 
-const DETAIL_ROWS = (contact: Contact): { label: string; value: string }[] => [
+const DETAIL_ROWS = (contact: Contact, currency: string): { label: string; value: string }[] => [
   { label: 'Email', value: contact.email ?? '—' },
   { label: 'Phone', value: contact.phone ?? '—' },
   { label: 'Last contacted', value: formatDate(contact.lastContactedAt) },
   { label: 'Last communication', value: contact.lastCommunicationNote ?? '—' },
   { label: 'Next follow-up', value: formatDate(contact.nextFollowUpAt) },
   { label: 'Previous client', value: contact.previousClient ? 'Yes' : 'No' },
-  { label: 'Deal value', value: formatDealValue(contact.dealValueUsd) },
+  { label: 'Deal value', value: formatDealValue(contact.dealValue, currency) },
   { label: 'Last purchase', value: contact.lastProductPurchased ?? '—' },
   { label: 'Last inquiry', value: contact.lastProductInquired ?? '—' },
   { label: 'Owner', value: contact.owner },
@@ -37,7 +38,8 @@ export function ContactRow({ contact, expanded, onToggleExpand, onCall, onEmail,
   const { tokens } = useTheme();
   const hasFollowUp = !!contact.nextFollowUpAt;
 
-  const a11yLabel = `${contact.name}, ${contact.stage} stage${contact.dealValueUsd != null ? `, ${formatDealValue(contact.dealValueUsd)}` : ''}`;
+  const currency = useCurrency();
+  const a11yLabel = `${contact.name}, ${contact.stage} stage${contact.dealValue != null ? `, ${formatDealValue(contact.dealValue, currency)}` : ''}`;
 
   return (
     <View style={{ backgroundColor: tokens.surfaceContainerLowest }}>
@@ -78,14 +80,14 @@ export function ContactRow({ contact, expanded, onToggleExpand, onCall, onEmail,
 
         <View style={styles.trailing}>
           <StagePill stage={contact.stage} size="sm" />
-          <Text style={[styles.deal, { color: tokens.onSurface }]}>{formatDealValue(contact.dealValueUsd)}</Text>
+          <Text style={[styles.deal, { color: tokens.onSurface }]}>{formatDealValue(contact.dealValue, currency)}</Text>
         </View>
       </Pressable>
 
       {expanded && (
         <View style={styles.detail}>
           <View style={[styles.detailCard, { borderColor: tokens.outlineVariant }]}>
-            {DETAIL_ROWS(contact).map((row, i, arr) => (
+            {DETAIL_ROWS(contact, currency).map((row, i, arr) => (
               <View key={row.label}>
                 <View style={styles.detailRow}>
                   <Text style={[styles.detailLabel, { color: tokens.onSurfaceVariant }]}>{row.label}</Text>

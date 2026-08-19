@@ -36,7 +36,7 @@ export const contactSchemaV1 = z.object({
   phone: z.string().nullable(),
   stage: stageSchemaV1,
   channel: channelSchemaV1,
-  dealValueUsd: z.number().nullable(),
+  dealValue: z.number().nullable(),
   lastContactedAt: z.string().nullable(),
   nextFollowUpAt: z.string().nullable(),
   previousClient: z.boolean(),
@@ -50,8 +50,16 @@ export const contactSchemaV1 = z.object({
 
 export const contactsResponseSchemaV1 = z.object({
   contractVersion: z.literal(CONTRACT_VERSION),
+  /**
+   * ISO 4217 code for ALL dealValue amounts in this response (one currency
+   * per data source). Optional; omitted means "USD". Per-contact currencies
+   * are a contract-v2 feature (they also require a normalized sort amount).
+   */
+  currency: z.string().regex(/^[A-Z]{3}$/).optional(),
   contacts: z.array(contactSchemaV1),
 });
+
+export const DEFAULT_CURRENCY = 'USD';
 
 export type ContactV1 = z.infer<typeof contactSchemaV1>;
 export type ContactsResponseV1 = z.infer<typeof contactsResponseSchemaV1>;

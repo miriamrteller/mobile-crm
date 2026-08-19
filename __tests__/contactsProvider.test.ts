@@ -32,9 +32,10 @@ describe('selectProvider', () => {
 });
 
 describe('demoProvider', () => {
-  it('resolves the full seed dataset', async () => {
-    const contacts = await demoProvider.fetchContacts();
-    expect(contacts).toHaveLength(seedContacts.length);
+  it('resolves the full seed dataset in USD', async () => {
+    const result = await demoProvider.fetchContacts();
+    expect(result.contacts).toHaveLength(seedContacts.length);
+    expect(result.currency).toBe('USD');
   });
 });
 
@@ -56,17 +57,37 @@ describe('createRemoteProvider', () => {
     globalThis.fetch = jest.fn(impl) as unknown as typeof fetch;
   }
 
-  it('returns contacts for a valid contract response and sends the bearer token', async () => {
+  it('returns contacts and the envelope currency, sending the bearer token', async () => {
     mockFetch(async () => ({
       ok: true,
       status: 200,
       json: async () => fixture,
     }));
-    const contacts = await createRemoteProvider(url, 'secret-token').fetchContacts();
-    expect(contacts).toHaveLength(fixture.contacts.length);
+    const result = await createRemoteProvider(url, 'secret-token').fetchContacts();
+    expect(result.contacts).toHaveLength(fixture.contacts.length);
+    expect(result.currency).toBe('ILS');
     expect(globalThis.fetch).toHaveBeenCalledWith(url, {
       headers: { Authorization: 'Bearer secret-token' },
     });
+  });
+
+  it('defaults to USD when the envelope omits currency', async () => {
+    mockFetch(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ contractVersion: 1, contacts: fixture.contacts }),
+    }));
+    const result = await createRemoteProvider(url).fetchContacts();
+    expect(result.currency).toBe('USD');
+  });
+
+  it('rejects with kind=contract on a malformed currency code', async () => {
+    mockFetch(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ ...fixture, currency: 'shekels' }),
+    }));
+    await expect(createRemoteProvider(url).fetchContacts()).rejects.toMatchObject({ kind: 'contract' });
   });
 
   it('rejects with kind=auth on 401', async () => {

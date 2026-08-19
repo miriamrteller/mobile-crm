@@ -7,12 +7,18 @@
  *
  * (c) 2026 Miriam Teller — https://miriamrteller.com
  */
-import { contactsResponseSchemaV1 } from '../contracts/contact.v1';
+import { contactsResponseSchemaV1, DEFAULT_CURRENCY } from '../contracts/contact.v1';
 import { seedContacts } from '../data/seedContacts';
 import type { Contact } from '../types/contact';
 
+export interface ContactsResult {
+  contacts: Contact[];
+  /** ISO 4217 code covering every dealValue in this result. */
+  currency: string;
+}
+
 export interface ContactsProvider {
-  fetchContacts(): Promise<Contact[]>;
+  fetchContacts(): Promise<ContactsResult>;
 }
 
 export type ProviderErrorKind = 'config' | 'network' | 'auth' | 'contract';
@@ -31,7 +37,7 @@ export class ProviderError extends Error {
 export const demoProvider: ContactsProvider = {
   fetchContacts: () =>
     new Promise((resolve) => {
-      setTimeout(() => resolve(seedContacts), 400);
+      setTimeout(() => resolve({ contacts: seedContacts, currency: DEFAULT_CURRENCY }), 400);
     }),
 };
 
@@ -63,7 +69,7 @@ export function createRemoteProvider(url: string, bearerToken?: string): Contact
       if (!parsed.success) {
         throw new ProviderError('contract', `Response does not match contract v1: ${parsed.error.issues[0]?.message ?? 'unknown issue'}`);
       }
-      return parsed.data.contacts;
+      return { contacts: parsed.data.contacts, currency: parsed.data.currency ?? DEFAULT_CURRENCY };
     },
   };
 }
@@ -90,6 +96,9 @@ export function selectProvider(config: ProviderConfig): ContactsProvider {
 const ENV_PROVIDER = process.env.EXPO_PUBLIC_DATA_PROVIDER;
 const ENV_URL = process.env.EXPO_PUBLIC_CONTACTS_URL;
 const ENV_TOKEN = process.env.EXPO_PUBLIC_CONTACTS_TOKEN;
+
+/** True when the build runs on bundled demo data. Dev-only affordances (state simulator, demo currency picker) render ONLY in this mode — never in a remote/integrated build. */
+export const IS_DEMO_DATA = ENV_PROVIDER !== 'remote';
 
 export const contactsProvider: ContactsProvider = selectProvider({
   provider: ENV_PROVIDER,

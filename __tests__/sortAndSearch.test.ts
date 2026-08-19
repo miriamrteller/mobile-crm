@@ -1,6 +1,28 @@
 import { seedContacts } from '../data/seedContacts';
+import { formatDealValue } from '../lib/formatters';
 import { searchContacts } from '../lib/searchContacts';
 import { nextSortState, sortContacts } from '../lib/sortContacts';
+
+describe('formatDealValue', () => {
+  it('renders null as an em-dash', () => {
+    expect(formatDealValue(null, 'ILS')).toBe('—');
+  });
+
+  it('formats via Intl with the given currency — no hardcoded symbol', () => {
+    const usd = formatDealValue(31000, 'USD');
+    const ils = formatDealValue(31000, 'ILS');
+    const eur = formatDealValue(31000, 'EUR');
+    expect(usd).toContain('$');
+    expect(ils).toContain('₪');
+    expect(eur).toContain('€');
+    expect(usd).toContain('31');
+    expect(ils).not.toContain('$');
+  });
+
+  it('degrades gracefully on an unknown currency code instead of crashing', () => {
+    expect(formatDealValue(500, 'NOPE!')).toBe('500 NOPE!');
+  });
+});
 
 describe('sortContacts', () => {
   it('returns the original order when sort is null', () => {
@@ -17,15 +39,15 @@ describe('sortContacts', () => {
   });
 
   it('sorts numbers and keeps nulls last in BOTH directions', () => {
-    const asc = sortContacts(seedContacts, { field: 'dealValueUsd', direction: 'asc' });
-    const desc = sortContacts(seedContacts, { field: 'dealValueUsd', direction: 'desc' });
-    const nullCount = seedContacts.filter((c) => c.dealValueUsd === null).length;
+    const asc = sortContacts(seedContacts, { field: 'dealValue', direction: 'asc' });
+    const desc = sortContacts(seedContacts, { field: 'dealValue', direction: 'desc' });
+    const nullCount = seedContacts.filter((c) => c.dealValue === null).length;
     expect(nullCount).toBeGreaterThan(0);
-    expect(asc.slice(-nullCount).every((c) => c.dealValueUsd === null)).toBe(true);
-    expect(desc.slice(-nullCount).every((c) => c.dealValueUsd === null)).toBe(true);
-    const ascValues = asc.filter((c) => c.dealValueUsd !== null).map((c) => c.dealValueUsd!);
+    expect(asc.slice(-nullCount).every((c) => c.dealValue === null)).toBe(true);
+    expect(desc.slice(-nullCount).every((c) => c.dealValue === null)).toBe(true);
+    const ascValues = asc.filter((c) => c.dealValue !== null).map((c) => c.dealValue!);
     expect(ascValues).toEqual([...ascValues].sort((a, b) => a - b));
-    expect(desc[0].dealValueUsd).toBe(Math.max(...ascValues));
+    expect(desc[0].dealValue).toBe(Math.max(...ascValues));
   });
 
   it('sorts ISO date strings correctly', () => {

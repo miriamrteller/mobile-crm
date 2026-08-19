@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { contactsProvider } from '../lib/contactsProvider';
 import { applyFilters, countActiveFilters } from '../lib/filterContacts';
 import { searchContacts } from '../lib/searchContacts';
+import { useCurrencyStore } from '../store/currencyStore';
 import { useFilterStore } from '../store/filterStore';
 import type { Contact } from '../types/contact';
 
@@ -31,8 +32,10 @@ export function useContacts(simulateError = false) {
     }
     contactsProvider
       .fetchContacts()
-      .then((contacts) => {
-        if (!cancelled) setState({ status: 'ready', contacts });
+      .then((result) => {
+        if (cancelled) return;
+        useCurrencyStore.getState().setProviderCurrency(result.currency);
+        setState({ status: 'ready', contacts: result.contacts });
       })
       .catch(() => {
         if (!cancelled) setState({ status: 'error', contacts: [] });

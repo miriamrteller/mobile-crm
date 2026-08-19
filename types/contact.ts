@@ -11,7 +11,7 @@ export interface Contact {
   phone: string | null;
   stage: Stage;
   channel: Channel;
-  dealValueUsd: number | null;
+  dealValue: number | null;
   lastContactedAt: string | null;
   nextFollowUpAt: string | null;
   previousClient: boolean;

@@ -18,11 +18,12 @@ import { formatDate, formatDealValue } from '../../lib/formatters';
 import { nextSortState, sortContacts, type SortState } from '../../lib/sortContacts';
 import { NAME_WIDTH, type TableColumn } from '../../lib/tableColumns';
 import { useColumnStore } from '../../store/columnStore';
+import { useCurrency } from '../../store/currencyStore';
 import { useFilterStore } from '../../store/filterStore';
 import { useTheme } from '../../theme/ThemeProvider';
 import type { Contact } from '../../types/contact';
 
-function renderDataCell(column: TableColumn, width: number, contact: Contact, zebra: boolean) {
+function renderDataCell(column: TableColumn, width: number, contact: Contact, zebra: boolean, currency: string) {
   switch (column.key) {
     case 'company':
       return <TableCell key={column.key} type="text" width={width} label={contact.company ?? '—'} zebra={zebra} />;
@@ -31,7 +32,7 @@ function renderDataCell(column: TableColumn, width: number, contact: Contact, ze
     case 'channel':
       return <TableCell key={column.key} type="dotText" width={width} channel={contact.channel} label={contact.channel} zebra={zebra} />;
     case 'dealValue':
-      return <TableCell key={column.key} type="text" width={width} label={formatDealValue(contact.dealValueUsd)} zebra={zebra} />;
+      return <TableCell key={column.key} type="text" width={width} label={formatDealValue(contact.dealValue, currency)} zebra={zebra} />;
     case 'lastContacted':
       return <TableCell key={column.key} type="text" width={width} label={formatDate(contact.lastContactedAt)} zebra={zebra} />;
     case 'lastCommNote':
@@ -85,6 +86,7 @@ export default function ContactsTableScreen() {
   const { filters, reset } = useFilterStore();
   const { status, allContacts, contacts, retry } = useContacts(preview === 'error');
   const isDesktop = useIsDesktop();
+  const currency = useCurrency();
 
   // Persisted column prefs load AFTER first paint so SSR markup and the first
   // client render agree (same hydration rule as the theme).
@@ -265,7 +267,7 @@ export default function ContactsTableScreen() {
                       accessibilityLabel={`Open details for ${contact.name}`}
                       onPress={() => setDetailContact(contact)}
                     >
-                      {visibleColumns.map((column) => renderDataCell(column, widthOf(column), contact, i % 2 === 1))}
+                      {visibleColumns.map((column) => renderDataCell(column, widthOf(column), contact, i % 2 === 1, currency))}
                     </Pressable>
                   ))}
                 </View>

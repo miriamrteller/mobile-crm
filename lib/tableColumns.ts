@@ -18,7 +18,7 @@ export const TABLE_COLUMNS: TableColumn[] = [
   { key: 'company', width: 130, header: 'Company', sortField: 'company' },
   { key: 'stage', width: 105, header: 'Stage', sortField: 'stage' },
   { key: 'channel', width: 115, header: 'Channel', sortField: 'channel' },
-  { key: 'dealValue', width: 90, header: 'Deal value', sortField: 'dealValueUsd' },
+  { key: 'dealValue', width: 90, header: 'Deal value', sortField: 'dealValue' },
   { key: 'lastContacted', width: 110, header: 'Last contacted', sortField: 'lastContactedAt' },
   { key: 'lastCommNote', width: 200, header: 'Last communication', sortField: 'lastCommunicationNote', flexWeight: 2 },
   { key: 'nextFollowUp', width: 110, header: 'Next follow-up', sortField: 'nextFollowUpAt' },

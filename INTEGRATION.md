@@ -15,9 +15,15 @@ fixture [`contracts/fixtures/contacts.v1.json`](contracts/fixtures/contacts.v1.j
 ```json
 {
   "contractVersion": 1,
+  "currency": "ILS",
   "contacts": [ { ...ContactV1 }, ... ]
 }
 ```
+
+`currency` (optional, ISO 4217, default `"USD"`) declares the currency of **every** `dealValue`
+in the response — one currency per data source, and the app formats amounts with `Intl`
+(₪12K / $12K / €12K) accordingly. Per-contact currencies are a contract-v2 feature: they also
+require a server-normalized amount, because sorting mixed currencies by face value is meaningless.
 
 **ContactV1 fields** (all present on every contact; nullable means "send `null` when unsourceable"):
 
@@ -31,7 +37,7 @@ fixture [`contracts/fixtures/contacts.v1.json`](contracts/fixtures/contacts.v1.j
 | `phone` | string \| null | |
 | `stage` | `"New" \| "Contacted" \| "Qualified" \| "Proposal" \| "Won" \| "Lost"` | pipeline stage |
 | `channel` | `"Email" \| "Website" \| "WhatsApp" \| "LinkedIn" \| "Instagram"` | acquisition channel |
-| `dealValueUsd` | number \| null | |
+| `dealValue` | number \| null | in the envelope's `currency` |
 | `lastContactedAt` | ISO 8601 string \| null | |
 | `nextFollowUpAt` | ISO 8601 string \| null | |
 | `previousClient` | boolean | |
@@ -92,7 +98,7 @@ the public Morning API reference; verify against your account.*
 - Base URLs: production `https://api.greeninvoice.co.il/api/v1/`; sandbox
   `https://sandbox.d.greeninvoice.co.il/api/v1/` (separate tenancy — production keys 401 there).
 - Sourceable via `POST /clients/search`: `name`, company details, `emails` (array — take the first),
-  `phone`. Via `POST /documents/search` per client: open/total amounts → `dealValueUsd`, most recent
+  `phone`. Via `POST /documents/search` per client: open/total amounts → `dealValue`, most recent
   document date → `lastContactedAt` (document statuses: 0 Open, 1 Closed; types: 305 Tax Invoice,
   320 Tax Invoice+Receipt, 400 Receipt…).
 - **Product fields are sourceable from documents**: `lastProductPurchased` from the first `income`

@@ -5,10 +5,20 @@ export function initials(name: string): string {
   return (words[0][0] + words[words.length - 1][0]).toUpperCase();
 }
 
-export function formatDealValue(usd: number | null): string {
-  if (usd === null) return '—';
-  if (usd >= 1000) return `$${Math.round(usd / 1000)}k`;
-  return `$${usd}`;
+/** Compact currency display via Intl — never a hardcoded symbol ("$31K", "‏₪31K", "€31K"…). */
+export function formatDealValue(amount: number | null, currency: string = 'USD'): string {
+  if (amount === null) return '—';
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency,
+      notation: 'compact',
+      maximumFractionDigits: 1,
+    }).format(amount);
+  } catch {
+    // Unknown currency code from a misbehaving backend — degrade, don't crash.
+    return `${amount} ${currency}`;
+  }
 }
 
 const DATE_FORMATTER = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
