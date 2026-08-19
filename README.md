@@ -29,6 +29,23 @@ npm run android       # requires an Android SDK/emulator
 `npm run web:ci` is the same dev server with `CI=1` (no watch mode) — used for scripted/headless
 verification, not for day-to-day development.
 
+## Data providers
+
+The app has one data seam ([lib/contactsProvider.ts](lib/contactsProvider.ts)), selected at build
+time:
+
+- **demo** (default, env unset) — bundled seed dataset; fully self-contained.
+- **remote** — fetches a versioned contract endpoint
+  ([contracts/contact.v1.ts](contracts/contact.v1.ts)); every response is schema-validated.
+
+```bash
+npm run mock:contacts   # mock contract endpoint on :8090 (golden fixture)
+npm run web:remote      # app in remote mode against the mock
+```
+
+Integrators: see [INTEGRATION.md](INTEGRATION.md) (contract spec + Morning mapping guidance) and
+[DELIVERY.md](DELIVERY.md) (package contents and scope).
+
 ## Screens
 
 - **Contacts** (`/`) — grouped list (group by last-contacted / stage / company), inline row
