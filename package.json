@@ -40,7 +40,7 @@
     "test": "jest",
     "check": "npm run typecheck && npm run lint && npm test",
     "tokens:sync": "node scripts/sync-tokens.mjs",
-    "deploy:crm": "expo export --platform web && node scripts/deploy-crm.mjs",
+    "deploy:crm": "cross-env EXPO_PUBLIC_LAYOUT_MODE=phone-frame expo export --platform web && node scripts/deploy-crm.mjs",
     "mock:contacts": "node scripts/mock-contacts-server.mjs",
     "web:remote": "cross-env CI=1 EXPO_PUBLIC_DATA_PROVIDER=remote EXPO_PUBLIC_CONTACTS_URL=http://localhost:8090/contacts expo start --web"
   },

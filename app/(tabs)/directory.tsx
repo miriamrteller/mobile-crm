@@ -9,16 +9,20 @@ import { GroupHeader } from '../../components/GroupHeader';
 import { ListStatus } from '../../components/ListStatus';
 import { PreviewStateMenu, type PreviewState } from '../../components/PreviewStateMenu';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { SearchBox } from '../../components/SearchBox';
 import { SkeletonRow } from '../../components/SkeletonRow';
 import { useContacts } from '../../hooks/useContacts';
+import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { countActiveFilters } from '../../lib/filterContacts';
 import { groupAlphabetically } from '../../lib/groupContacts';
 import { useFilterStore } from '../../store/filterStore';
+import { LIST_MAX_WIDTH } from '../../theme/layout';
 import { useTheme } from '../../theme/ThemeProvider';
 import type { Contact } from '../../types/contact';
 
 export default function AZDirectoryScreen() {
   const { tokens } = useTheme();
+  const isDesktop = useIsDesktop();
   const [preview, setPreview] = useState<PreviewState>('auto');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [detailContact, setDetailContact] = useState<Contact | null>(null);
@@ -43,7 +47,7 @@ export default function AZDirectoryScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: tokens.surfaceContainerLowest }]}>
+    <View style={[styles.container, isDesktop && styles.desktopColumn, { backgroundColor: tokens.surfaceContainerLowest }]}>
       <ScreenHeader
         title="A–Z Directory"
         totalCount={effectiveTotal}
@@ -52,6 +56,7 @@ export default function AZDirectoryScreen() {
         onOpenFilters={() => setFiltersOpen(true)}
         rightExtra={<PreviewStateMenu value={preview} onChange={setPreview} />}
       />
+      <SearchBox />
 
       {effectiveStatus === 'loading' && (
         <View>
@@ -107,6 +112,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     overflow: 'hidden',
+  },
+  desktopColumn: {
+    width: '100%',
+    maxWidth: LIST_MAX_WIDTH,
+    alignSelf: 'center',
   },
   body: {
     flex: 1,

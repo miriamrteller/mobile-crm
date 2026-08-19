@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import { useRouter } from 'expo-router';
+import React, { useEffect, useMemo, useState } from 'react';
 import { SectionList, StyleSheet, View } from 'react-native';
 
 import { ContactRow } from '../../components/ContactRow';
@@ -7,13 +8,20 @@ import { GroupHeader } from '../../components/GroupHeader';
 import { ListStatus } from '../../components/ListStatus';
 import { PreviewStateMenu, type PreviewState } from '../../components/PreviewStateMenu';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { SearchBox } from '../../components/SearchBox';
 import { SegmentedSwitcher } from '../../components/SegmentedSwitcher';
 import { SkeletonRow } from '../../components/SkeletonRow';
 import { useContacts } from '../../hooks/useContacts';
+import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { countActiveFilters } from '../../lib/filterContacts';
 import { groupContacts, type GroupBy } from '../../lib/groupContacts';
 import { useFilterStore } from '../../store/filterStore';
+import { LIST_MAX_WIDTH } from '../../theme/layout';
 import { useTheme } from '../../theme/ThemeProvider';
+
+// On a desktop-width viewport the table is the natural home view; redirect
+// once per session so an intentional tap on the Contacts tab still works.
+let autoRedirectedToTable = false;
 
 const GROUP_OPTIONS: { key: GroupBy; label: string }[] = [
   { key: 'lastContacted', label: 'Last contacted' },
@@ -26,6 +34,14 @@ const GROUP_OPTIONS: { key: GroupBy; label: string }[] = [
 
 export default function ContactListScreen() {
   const { tokens } = useTheme();
+  const router = useRouter();
+  const isDesktop = useIsDesktop();
+  useEffect(() => {
+    if (isDesktop && !autoRedirectedToTable) {
+      autoRedirectedToTable = true;
+      router.replace('/table');
+    }
+  }, [isDesktop, router]);
   const [preview, setPreview] = useState<PreviewState>('auto');
   const [groupBy, setGroupBy] = useState<GroupBy>('lastContacted');
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -41,7 +57,7 @@ export default function ContactListScreen() {
   const hasActiveFilters = countActiveFilters(filters) > 0;
 
   return (
-    <View style={[styles.container, { backgroundColor: tokens.surfaceContainerLowest }]}>
+    <View style={[styles.container, isDesktop && styles.desktopColumn, { backgroundColor: tokens.surfaceContainerLowest }]}>
       <ScreenHeader
         title="Contacts"
         totalCount={effectiveTotal}
@@ -50,6 +66,7 @@ export default function ContactListScreen() {
         onOpenFilters={() => setFiltersOpen(true)}
         rightExtra={<PreviewStateMenu value={preview} onChange={setPreview} />}
       />
+      <SearchBox />
       <SegmentedSwitcher label="Group by" options={GROUP_OPTIONS} value={groupBy} onChange={setGroupBy} />
 
       {effectiveStatus === 'loading' && (
@@ -108,6 +125,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     overflow: 'hidden',
+  },
+  desktopColumn: {
+    width: '100%',
+    maxWidth: LIST_MAX_WIDTH,
+    alignSelf: 'center',
   },
   listContent: {
     paddingBottom: 24,

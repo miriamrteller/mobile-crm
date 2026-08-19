@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { PHONE_FRAME_MAX_WIDTH } from '../theme/layout';
+import { IS_PHONE_FRAME, PHONE_FRAME_MAX_WIDTH } from '../theme/layout';
 import { ThemeProvider, useTheme } from '../theme/ThemeProvider';
 
 function RootStack() {
@@ -30,8 +30,8 @@ function RootStack() {
   return (
     <NavigationThemeProvider value={navTheme}>
       <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-      <View style={[styles.gutter, { backgroundColor: tokens.surfaceDim }]}>
-        <View style={[styles.phoneFrame, { backgroundColor: tokens.surfaceContainerLowest, borderColor: tokens.outlineVariant }]}>
+      <View style={[styles.gutter, { backgroundColor: IS_PHONE_FRAME ? tokens.surfaceDim : tokens.surfaceContainerLowest }]}>
+        <View style={[styles.appColumn, IS_PHONE_FRAME && [styles.phoneFrame, { borderColor: tokens.outlineVariant }], { backgroundColor: tokens.surfaceContainerLowest }]}>
           <Stack
             screenOptions={{
               headerShown: false,
@@ -52,17 +52,18 @@ export default function RootLayout() {
   );
 }
 
-// The design system targets dense data on SMALL screens (375dp Figma frames),
-// so on web the app is pinned to a centered phone-width frame instead of
-// stretching across a desktop viewport. Native ignores the constraint.
+// Layout mode is a build-time switch (see theme/layout.ts): the portfolio
+// demo pins to a centered phone-width frame; product builds are responsive.
 const styles = StyleSheet.create({
   gutter: {
     flex: 1,
     alignItems: 'center',
   },
-  phoneFrame: {
+  appColumn: {
     flex: 1,
     width: '100%',
+  },
+  phoneFrame: {
     ...Platform.select({
       web: {
         maxWidth: PHONE_FRAME_MAX_WIDTH,

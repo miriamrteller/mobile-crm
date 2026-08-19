@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { contactsProvider } from '../lib/contactsProvider';
 import { applyFilters, countActiveFilters } from '../lib/filterContacts';
+import { searchContacts } from '../lib/searchContacts';
 import { useFilterStore } from '../store/filterStore';
 import type { Contact } from '../types/contact';
 
@@ -12,7 +13,7 @@ interface State {
 
 /** Fetches contacts through the configured provider (demo seed data or a remote contract endpoint) and applies the active filter store. */
 export function useContacts(simulateError = false) {
-  const { filters } = useFilterStore();
+  const { filters, searchQuery } = useFilterStore();
   const [state, setState] = useState<State>({ status: 'loading', contacts: [] });
   const [attempt, setAttempt] = useState(0);
 
@@ -43,13 +44,13 @@ export function useContacts(simulateError = false) {
 
   const retry = useCallback(() => setAttempt((a) => a + 1), []);
 
-  const filtered = state.status === 'ready' ? applyFilters(state.contacts, filters) : [];
+  const filtered = state.status === 'ready' ? searchContacts(applyFilters(state.contacts, filters), searchQuery) : [];
 
   return {
     status: state.status,
     allContacts: state.contacts,
     contacts: filtered,
-    hasActiveFilters: countActiveFilters(filters) > 0,
+    hasActiveFilters: countActiveFilters(filters) > 0 || searchQuery.trim().length > 0,
     retry,
   };
 }

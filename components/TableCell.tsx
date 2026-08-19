@@ -24,10 +24,12 @@ interface Props {
   zebra?: boolean;
   onPress?: () => void;
   accessibilityLabel?: string;
+  /** Header cells only: current sort direction for this column, shown as an arrow + announced. */
+  sortDirection?: 'asc' | 'desc' | null;
 }
 
 /** Table cell. Header 40dp / data 52dp. Column width set per-instance. Pill embeds StagePill; DotText embeds ChannelIndicator; Name is the 2-line frozen-column cell. */
-export function TableCell({ type, width, label, sub, stage, channel, tagLabel, tagTone = 'success', caption, showCaption = true, zebra, onPress, accessibilityLabel }: Props) {
+export function TableCell({ type, width, label, sub, stage, channel, tagLabel, tagTone = 'success', caption, showCaption = true, zebra, onPress, accessibilityLabel, sortDirection }: Props) {
   const { tokens } = useTheme();
   const isHeader = type === 'header';
   const height = isHeader ? 40 : 52;
@@ -48,6 +50,7 @@ export function TableCell({ type, width, label, sub, stage, channel, tagLabel, t
       {type === 'header' && (
         <Text style={[styles.headerText, { color: tokens.onSurface }]} numberOfLines={1}>
           {label}
+          {sortDirection ? <Text style={{ color: tokens.primary }}>{sortDirection === 'asc' ? ' ▲' : ' ▼'}</Text> : null}
         </Text>
       )}
       {type === 'text' && (

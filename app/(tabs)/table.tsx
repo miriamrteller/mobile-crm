@@ -6,11 +6,13 @@ import { FiltersSheet } from '../../components/FiltersSheet';
 import { ListStatus } from '../../components/ListStatus';
 import { PreviewStateMenu, type PreviewState } from '../../components/PreviewStateMenu';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { SearchBox } from '../../components/SearchBox';
 import { SkeletonRow } from '../../components/SkeletonRow';
 import { TableCell } from '../../components/TableCell';
 import { useContacts } from '../../hooks/useContacts';
 import { countActiveFilters } from '../../lib/filterContacts';
 import { formatDate, formatDealValue } from '../../lib/formatters';
+import { nextSortState, sortContacts, type SortState } from '../../lib/sortContacts';
 import { useFilterStore } from '../../store/filterStore';
 import { useTheme } from '../../theme/ThemeProvider';
 import type { Contact } from '../../types/contact';
@@ -21,22 +23,24 @@ interface Column {
   key: string;
   width: number;
   header: string;
+  /** Contact field this column sorts on; absent = not sortable (the action column). */
+  sortField?: keyof Contact;
 }
 
 const COLUMNS: Column[] = [
-  { key: 'company', width: 130, header: 'Company' },
-  { key: 'stage', width: 105, header: 'Stage' },
-  { key: 'channel', width: 115, header: 'Channel' },
-  { key: 'dealValue', width: 90, header: 'Deal value' },
-  { key: 'lastContacted', width: 110, header: 'Last contacted' },
-  { key: 'lastCommNote', width: 200, header: 'Last communication' },
-  { key: 'nextFollowUp', width: 110, header: 'Next follow-up' },
-  { key: 'productPurchased', width: 140, header: 'Product purchased' },
-  { key: 'productInquired', width: 140, header: 'Product inquired' },
-  { key: 'previousClient', width: 110, header: 'Previous client' },
-  { key: 'marketingConsent', width: 130, header: 'Consent' },
-  { key: 'owner', width: 100, header: 'Owner' },
-  { key: 'note', width: 220, header: 'Note' },
+  { key: 'company', width: 130, header: 'Company', sortField: 'company' },
+  { key: 'stage', width: 105, header: 'Stage', sortField: 'stage' },
+  { key: 'channel', width: 115, header: 'Channel', sortField: 'channel' },
+  { key: 'dealValue', width: 90, header: 'Deal value', sortField: 'dealValueUsd' },
+  { key: 'lastContacted', width: 110, header: 'Last contacted', sortField: 'lastContactedAt' },
+  { key: 'lastCommNote', width: 200, header: 'Last communication', sortField: 'lastCommunicationNote' },
+  { key: 'nextFollowUp', width: 110, header: 'Next follow-up', sortField: 'nextFollowUpAt' },
+  { key: 'productPurchased', width: 140, header: 'Product purchased', sortField: 'lastProductPurchased' },
+  { key: 'productInquired', width: 140, header: 'Product inquired', sortField: 'lastProductInquired' },
+  { key: 'previousClient', width: 110, header: 'Previous client', sortField: 'previousClient' },
+  { key: 'marketingConsent', width: 130, header: 'Consent', sortField: 'marketingConsent' },
+  { key: 'owner', width: 100, header: 'Owner', sortField: 'owner' },
+  { key: 'note', width: 220, header: 'Note', sortField: 'note' },
   { key: 'action', width: 44, header: '' },
 ];
 
@@ -109,6 +113,12 @@ export default function ContactsTableScreen() {
 
   const headerHScrollRef = useRef<ScrollView>(null);
   const bodyWidth = useMemo(() => COLUMNS.reduce((sum, c) => sum + c.width, 0), []);
+  const [sort, setSort] = useState<SortState | null>(null);
+  const sortedContacts = useMemo(() => sortContacts(effectiveContacts, sort), [effectiveContacts, sort]);
+  const toggleSort = (field: keyof Contact) => setSort((s) => nextSortState(s, field));
+  const directionFor = (field: keyof Contact) => (sort?.field === field ? sort.direction : null);
+  const sortLabel = (header: string, field: keyof Contact) =>
+    `Sort by ${header}${sort?.field === field ? `, currently ${sort.direction === 'asc' ? 'ascending' : 'descending'}` : ''}`;
   // Elevation cue on the frozen column once the body pane is scrolled. Shadows
   // barely register on dark surfaces, so dark mode pairs a stronger black
   // shadow with a hairline light edge instead of a "light shadow" (which would
@@ -142,6 +152,7 @@ export default function ContactsTableScreen() {
         onOpenFilters={() => setFiltersOpen(true)}
         rightExtra={<PreviewStateMenu value={preview} onChange={setPreview} />}
       />
+      <SearchBox />
 
       {effectiveStatus === 'loading' && (
         <View>
@@ -172,12 +183,27 @@ export default function ContactsTableScreen() {
         <View style={styles.grid}>
           <View style={styles.headerRow}>
             <View style={frozenStyle}>
-              <TableCell type="header" width={NAME_WIDTH} label="Name" />
+              <TableCell
+                type="header"
+                width={NAME_WIDTH}
+                label="Name"
+                sortDirection={directionFor('name')}
+                onPress={() => toggleSort('name')}
+                accessibilityLabel={sortLabel('Name', 'name')}
+              />
             </View>
             <ScrollView ref={headerHScrollRef} style={styles.headerHScroll} horizontal scrollEnabled={false} showsHorizontalScrollIndicator={false}>
               <View style={[styles.row, { width: bodyWidth }]}>
                 {COLUMNS.map((c) => (
-                  <TableCell key={c.key} type="header" width={c.width} label={c.header} />
+                  <TableCell
+                    key={c.key}
+                    type="header"
+                    width={c.width}
+                    label={c.header}
+                    sortDirection={c.sortField ? directionFor(c.sortField) : null}
+                    onPress={c.sortField ? () => toggleSort(c.sortField!) : undefined}
+                    accessibilityLabel={c.sortField ? sortLabel(c.header, c.sortField) : undefined}
+                  />
                 ))}
               </View>
             </ScrollView>
@@ -186,7 +212,7 @@ export default function ContactsTableScreen() {
           <ScrollView style={styles.bodyVertical}>
             <View style={styles.bodyRowGroup}>
               <View style={frozenStyle}>
-                {effectiveContacts.map((contact, i) => (
+                {sortedContacts.map((contact, i) => (
                   <TableCell
                     key={contact.id}
                     type="name"
@@ -211,7 +237,7 @@ export default function ContactsTableScreen() {
                 }}
               >
                 <View style={{ width: bodyWidth }}>
-                  {effectiveContacts.map((contact, i) => (
+                  {sortedContacts.map((contact, i) => (
                     <Pressable
                       key={contact.id}
                       style={styles.row}

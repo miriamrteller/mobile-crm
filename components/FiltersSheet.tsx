@@ -2,6 +2,7 @@ import React from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { applyFilters, distinctProducts } from '../lib/filterContacts';
+import { searchContacts } from '../lib/searchContacts';
 import { useFilterStore } from '../store/filterStore';
 import { useTheme } from '../theme/ThemeProvider';
 import type { Channel, Contact, Stage } from '../types/contact';
@@ -19,8 +20,8 @@ interface Props {
 
 export function FiltersSheet({ visible, onClose, allContacts }: Props) {
   const { tokens } = useTheme();
-  const { filters, toggleStage, toggleChannel, setPreviousClient, setMarketingConsent, toggleProductPurchased, toggleProductInquired, reset } = useFilterStore();
-  const matchCount = applyFilters(allContacts, filters).length;
+  const { filters, searchQuery, toggleStage, toggleChannel, setPreviousClient, setMarketingConsent, toggleProductPurchased, toggleProductInquired, reset } = useFilterStore();
+  const matchCount = searchContacts(applyFilters(allContacts, filters), searchQuery).length;
   const purchasedOptions = distinctProducts(allContacts, 'lastProductPurchased');
   const inquiredOptions = distinctProducts(allContacts, 'lastProductInquired');
 

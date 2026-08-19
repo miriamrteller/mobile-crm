@@ -5,6 +5,9 @@ import type { Channel, Stage } from '../types/contact';
 
 interface FilterStore {
   filters: ContactFilters;
+  /** Free-text search query, composed with the facet filters everywhere. */
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
   toggleStage: (stage: Stage) => void;
   toggleChannel: (channel: Channel) => void;
   setPreviousClient: (state: TriState) => void;
@@ -20,6 +23,8 @@ function toggleInList<T>(list: T[], value: T): T[] {
 
 export const useFilterStore = create<FilterStore>((set) => ({
   filters: EMPTY_FILTERS,
+  searchQuery: '',
+  setSearchQuery: (query) => set({ searchQuery: query }),
   toggleStage: (stage) =>
     set((s) => ({ filters: { ...s.filters, stages: toggleInList(s.filters.stages, stage) } })),
   toggleChannel: (channel) =>
@@ -30,5 +35,5 @@ export const useFilterStore = create<FilterStore>((set) => ({
     set((s) => ({ filters: { ...s.filters, productsPurchased: toggleInList(s.filters.productsPurchased, product) } })),
   toggleProductInquired: (product) =>
     set((s) => ({ filters: { ...s.filters, productsInquired: toggleInList(s.filters.productsInquired, product) } })),
-  reset: () => set({ filters: EMPTY_FILTERS }),
+  reset: () => set({ filters: EMPTY_FILTERS, searchQuery: '' }),
 }));
