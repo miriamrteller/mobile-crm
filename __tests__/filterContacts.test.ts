@@ -1,5 +1,5 @@
 import { seedContacts } from '../data/seedContacts';
-import { applyFilters, countActiveFilters, EMPTY_FILTERS } from '../lib/filterContacts';
+import { applyFilters, countActiveFilters, distinctProducts, EMPTY_FILTERS } from '../lib/filterContacts';
 
 describe('applyFilters', () => {
   it('returns every contact when no filters are active', () => {
@@ -50,6 +50,29 @@ describe('applyFilters', () => {
     const result = applyFilters(seedContacts, { ...EMPTY_FILTERS, stages: ['Lost'], previousClient: 'yes', marketingConsent: 'yes' });
     expect(Array.isArray(result)).toBe(true);
   });
+
+  it('filters by product purchased, excluding contacts with no purchase', () => {
+    const products = distinctProducts(seedContacts, 'lastProductPurchased');
+    expect(products.length).toBeGreaterThan(0);
+    const result = applyFilters(seedContacts, { ...EMPTY_FILTERS, productsPurchased: [products[0]] });
+    expect(result.length).toBeGreaterThan(0);
+    expect(result.every((c) => c.lastProductPurchased === products[0])).toBe(true);
+  });
+
+  it('filters by product inquired, excluding contacts with no inquiry', () => {
+    const products = distinctProducts(seedContacts, 'lastProductInquired');
+    expect(products.length).toBeGreaterThan(0);
+    const result = applyFilters(seedContacts, { ...EMPTY_FILTERS, productsInquired: [products[0], products[1]].filter(Boolean) });
+    expect(result.every((c) => c.lastProductInquired !== null)).toBe(true);
+  });
+});
+
+describe('distinctProducts', () => {
+  it('returns sorted unique non-null values', () => {
+    const products = distinctProducts(seedContacts, 'lastProductPurchased');
+    expect(products).toEqual([...new Set(products)].sort((a, b) => a.localeCompare(b)));
+    expect(products).not.toContain(null);
+  });
 });
 
 describe('countActiveFilters', () => {
@@ -60,7 +83,15 @@ describe('countActiveFilters', () => {
   it('counts each active facet once, regardless of how many values it holds', () => {
     expect(countActiveFilters({ ...EMPTY_FILTERS, stages: ['New', 'Won', 'Lost'] })).toBe(1);
     expect(
-      countActiveFilters({ stages: ['New'], channels: ['Email'], previousClient: 'yes', marketingConsent: 'no' })
-    ).toBe(4);
+      countActiveFilters({
+        ...EMPTY_FILTERS,
+        stages: ['New'],
+        channels: ['Email'],
+        previousClient: 'yes',
+        marketingConsent: 'no',
+        productsPurchased: ['Annual license'],
+        productsInquired: ['Growth plan'],
+      })
+    ).toBe(6);
   });
 });

@@ -22,9 +22,12 @@ const DETAIL_ROWS = (contact: Contact): { label: string; value: string }[] => [
   { label: 'Email', value: contact.email ?? '—' },
   { label: 'Phone', value: contact.phone ?? '—' },
   { label: 'Last contacted', value: formatDate(contact.lastContactedAt) },
+  { label: 'Last communication', value: contact.lastCommunicationNote ?? '—' },
   { label: 'Next follow-up', value: formatDate(contact.nextFollowUpAt) },
   { label: 'Previous client', value: contact.previousClient ? 'Yes' : 'No' },
   { label: 'Deal value', value: formatDealValue(contact.dealValueUsd) },
+  { label: 'Last purchase', value: contact.lastProductPurchased ?? '—' },
+  { label: 'Last inquiry', value: contact.lastProductInquired ?? '—' },
   { label: 'Owner', value: contact.owner },
   { label: 'Marketing consent', value: contact.marketingConsent ? 'Opted in' : 'Not opted in' },
 ];

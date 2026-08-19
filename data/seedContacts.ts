@@ -13,7 +13,11 @@ function daysFromNow(n: number): string {
 // Handcrafted contacts covering the demo edge cases (long names, nulls,
 // lowercase, non-letter leading character). The bulk-generated block after
 // them fills out every A-Z letter so grouping looks realistic.
-const handcrafted: Contact[] = [
+// Communication/product history is layered on via HANDCRAFTED_EXTRAS below,
+// so most contacts honestly have none (null renders as an em-dash).
+type HandcraftedBase = Omit<Contact, 'lastCommunicationNote' | 'lastProductPurchased' | 'lastProductInquired'>;
+
+const handcrafted: HandcraftedBase[] = [
   {
     id: '1',
     name: 'Amara Osei',
@@ -558,6 +562,33 @@ function companySlug(company: string): string {
     .replace(/[^a-z0-9]+/g, '');
 }
 
+// Product/communication history for the handcrafted cast, keyed by id —
+// aligned with each contact's existing story (Won contacts own a product,
+// Lost ones inquired and walked, the all-null contact stays all-null).
+const HANDCRAFTED_EXTRAS: Record<string, Partial<Pick<Contact, 'lastCommunicationNote' | 'lastProductPurchased' | 'lastProductInquired'>>> = {
+  '1': { lastCommunicationNote: 'Sent the pricing-tiers PDF; reviewing with ops', lastProductInquired: 'Growth plan' },
+  '2': { lastCommunicationNote: 'Scheduled the ops-team demo for next week', lastProductInquired: 'Team workshop' },
+  '3': { lastCommunicationNote: 'Emailed the retail case studies she asked for', lastProductPurchased: 'Starter plan', lastProductInquired: 'Growth plan' },
+  '5': { lastCommunicationNote: 'Proposal sent — finance is reviewing', lastProductInquired: 'Annual license' },
+  '6': { lastCommunicationNote: 'Kickoff call booked with onboarding', lastProductPurchased: 'Annual license' },
+  '7': { lastCommunicationNote: 'Chose a competitor on price', lastProductInquired: 'Starter plan' },
+  '11': { lastCommunicationNote: 'Sent the vendor-comparison sheet', lastProductPurchased: 'Onboarding package', lastProductInquired: 'Premium support' },
+  '12': { lastCommunicationNote: 'Renewal signed at no additional cost this cycle', lastProductPurchased: 'Annual license' },
+  '17': { lastCommunicationNote: 'Multi-year contract countersigned', lastProductPurchased: 'Premium support' },
+  '20': { lastCommunicationNote: 'Reconnected after a year — catch-up call held', lastProductPurchased: 'Starter plan', lastProductInquired: 'Growth plan' },
+  '23': { lastCommunicationNote: 'Second deal closed — invoice paid', lastProductPurchased: 'Growth plan' },
+};
+
+const BULK_PRODUCTS = ['Starter plan', 'Growth plan', 'Annual license', 'Onboarding package', 'Premium support', 'Team workshop'];
+const BULK_COMMS = [
+  'Left a voicemail, awaiting callback',
+  'Replied with the feature comparison',
+  'Sent the contract draft for review',
+  'Confirmed the pilot start date',
+  'Shared the case-study deck',
+  'Answered their security questionnaire',
+];
+
 function bulkContact(row: [string, string, string], index: number): Contact {
   const [name, company, title] = row;
   const id = 100 + index;
@@ -585,7 +616,19 @@ function bulkContact(row: [string, string, string], index: number): Contact {
     marketingConsent: index % 3 !== 0,
     owner: BULK_OWNERS[index % BULK_OWNERS.length],
     note: BULK_NOTES[index % BULK_NOTES.length],
+    lastCommunicationNote: index % 3 === 2 ? null : BULK_COMMS[index % BULK_COMMS.length],
+    lastProductPurchased: index % 4 === 0 || stage === 'Won' ? BULK_PRODUCTS[index % BULK_PRODUCTS.length] : null,
+    lastProductInquired: closed ? null : BULK_PRODUCTS[(index + 2) % BULK_PRODUCTS.length],
   };
 }
 
-export const seedContacts: Contact[] = [...handcrafted, ...BULK_ROWS.map(bulkContact)];
+export const seedContacts: Contact[] = [
+  ...handcrafted.map((c) => ({
+    lastCommunicationNote: null,
+    lastProductPurchased: null,
+    lastProductInquired: null,
+    ...c,
+    ...HANDCRAFTED_EXTRAS[c.id],
+  })),
+  ...BULK_ROWS.map(bulkContact),
+];

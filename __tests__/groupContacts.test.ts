@@ -11,11 +11,12 @@ describe('groupContacts', () => {
     expect(groups.every((g) => g.data.every((c) => c.stage === g.key))).toBe(true);
   });
 
-  it('groups by company, alphabetically, using "No company" for nulls', () => {
+  it('groups by company alphabetically, with the "No company" group forced last', () => {
     const groups = groupContacts(seedContacts, 'company');
     const labels = groups.map((g) => g.label);
-    expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b)));
-    expect(labels).toContain('No company');
+    expect(labels[labels.length - 1]).toBe('No company');
+    const named = labels.slice(0, -1);
+    expect(named).toEqual([...named].sort((a, b) => a.localeCompare(b)));
   });
 
   it('buckets by last-contacted recency relative to a fixed "now"', () => {
@@ -31,10 +32,40 @@ describe('groupContacts', () => {
   });
 
   it('every contact appears in exactly one group, regardless of mode', () => {
-    for (const mode of ['stage', 'company', 'lastContacted'] as const) {
+    for (const mode of ['stage', 'company', 'lastContacted', 'nextFollowUp', 'channel', 'productPurchased'] as const) {
       const total = groupContacts(seedContacts, mode).reduce((sum, g) => sum + g.data.length, 0);
       expect(total).toBe(seedContacts.length);
     }
+  });
+
+  it('buckets next follow-ups into overdue/today/week/later/none, in triage order', () => {
+    const now = new Date('2026-08-19T12:00:00.000Z');
+    const base = seedContacts[0];
+    const contacts = [
+      { ...base, id: 'a', nextFollowUpAt: '2026-08-10T09:00:00.000Z' },
+      { ...base, id: 'b', nextFollowUpAt: '2026-08-19T18:00:00.000Z' },
+      { ...base, id: 'c', nextFollowUpAt: '2026-08-24T09:00:00.000Z' },
+      { ...base, id: 'd', nextFollowUpAt: '2026-10-01T09:00:00.000Z' },
+      { ...base, id: 'e', nextFollowUpAt: null },
+    ];
+    const groups = groupContacts(contacts, 'nextFollowUp', now);
+    expect(groups.map((g) => g.key)).toEqual(['overdue', 'today', 'week', 'later', 'none']);
+    expect(groups.map((g) => g.data[0].id)).toEqual(['a', 'b', 'c', 'd', 'e']);
+  });
+
+  it('groups by channel in fixed channel order, only non-empty groups', () => {
+    const groups = groupContacts(seedContacts, 'channel');
+    expect(groups.every((g) => g.data.every((c) => c.channel === g.key))).toBe(true);
+    const order = ['Email', 'Website', 'WhatsApp', 'LinkedIn', 'Instagram'];
+    expect(groups.map((g) => g.key)).toEqual(order.filter((ch) => groups.some((g) => g.key === ch)));
+  });
+
+  it('groups by product purchased alphabetically with the null group forced last', () => {
+    const groups = groupContacts(seedContacts, 'productPurchased');
+    const labels = groups.map((g) => g.label);
+    expect(labels[labels.length - 1]).toBe('No purchase yet');
+    const named = labels.slice(0, -1);
+    expect(named).toEqual([...named].sort((a, b) => a.localeCompare(b)));
   });
 });
 

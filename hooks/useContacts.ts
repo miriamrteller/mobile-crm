@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { contactsProvider } from '../lib/contactsProvider';
-import { applyFilters } from '../lib/filterContacts';
+import { applyFilters, countActiveFilters } from '../lib/filterContacts';
 import { useFilterStore } from '../store/filterStore';
 import type { Contact } from '../types/contact';
 
@@ -49,7 +49,7 @@ export function useContacts(simulateError = false) {
     status: state.status,
     allContacts: state.contacts,
     contacts: filtered,
-    hasActiveFilters: JSON.stringify(filters) !== JSON.stringify({ stages: [], channels: [], previousClient: 'any', marketingConsent: 'any' }),
+    hasActiveFilters: countActiveFilters(filters) > 0,
     retry,
   };
 }

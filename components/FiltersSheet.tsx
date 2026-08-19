@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { applyFilters } from '../lib/filterContacts';
+import { applyFilters, distinctProducts } from '../lib/filterContacts';
 import { useFilterStore } from '../store/filterStore';
 import { useTheme } from '../theme/ThemeProvider';
 import type { Channel, Contact, Stage } from '../types/contact';
@@ -19,8 +19,10 @@ interface Props {
 
 export function FiltersSheet({ visible, onClose, allContacts }: Props) {
   const { tokens } = useTheme();
-  const { filters, toggleStage, toggleChannel, setPreviousClient, setMarketingConsent, reset } = useFilterStore();
+  const { filters, toggleStage, toggleChannel, setPreviousClient, setMarketingConsent, toggleProductPurchased, toggleProductInquired, reset } = useFilterStore();
   const matchCount = applyFilters(allContacts, filters).length;
+  const purchasedOptions = distinctProducts(allContacts, 'lastProductPurchased');
+  const inquiredOptions = distinctProducts(allContacts, 'lastProductInquired');
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -65,6 +67,22 @@ export function FiltersSheet({ visible, onClose, allContacts }: Props) {
               <FilterChip label="Not opted in" selected={filters.marketingConsent === 'no'} onPress={() => setMarketingConsent(filters.marketingConsent === 'no' ? 'any' : 'no')} />
               <FilterChip label="Any" selected={filters.marketingConsent === 'any'} onPress={() => setMarketingConsent('any')} />
             </FilterGroup>
+
+            {purchasedOptions.length > 0 && (
+              <FilterGroup label="Product purchased">
+                {purchasedOptions.map((product) => (
+                  <FilterChip key={product} label={product} selected={filters.productsPurchased.includes(product)} onPress={() => toggleProductPurchased(product)} />
+                ))}
+              </FilterGroup>
+            )}
+
+            {inquiredOptions.length > 0 && (
+              <FilterGroup label="Product inquired">
+                {inquiredOptions.map((product) => (
+                  <FilterChip key={product} label={product} selected={filters.productsInquired.includes(product)} onPress={() => toggleProductInquired(product)} />
+                ))}
+              </FilterGroup>
+            )}
           </ScrollView>
 
           <Pressable

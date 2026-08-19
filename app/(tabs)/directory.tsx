@@ -11,6 +11,7 @@ import { PreviewStateMenu, type PreviewState } from '../../components/PreviewSta
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { SkeletonRow } from '../../components/SkeletonRow';
 import { useContacts } from '../../hooks/useContacts';
+import { countActiveFilters } from '../../lib/filterContacts';
 import { groupAlphabetically } from '../../lib/groupContacts';
 import { useFilterStore } from '../../store/filterStore';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -29,7 +30,7 @@ export default function AZDirectoryScreen() {
   const effectiveStatus = preview === 'loading' ? 'loading' : preview === 'error' ? 'error' : preview === 'empty' ? 'ready' : status;
   const effectiveContacts = useMemo(() => (preview === 'empty' ? [] : contacts), [preview, contacts]);
   const effectiveTotal = preview === 'empty' ? 0 : allContacts.length;
-  const hasActiveFilters = JSON.stringify(filters) !== JSON.stringify({ stages: [], channels: [], previousClient: 'any', marketingConsent: 'any' });
+  const hasActiveFilters = countActiveFilters(filters) > 0;
 
   const sections = useMemo(() => groupAlphabetically(effectiveContacts), [effectiveContacts]);
   const railLetters = useMemo(() => '#ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), []);

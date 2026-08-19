@@ -9,6 +9,7 @@ import { ScreenHeader } from '../../components/ScreenHeader';
 import { SkeletonRow } from '../../components/SkeletonRow';
 import { TableCell } from '../../components/TableCell';
 import { useContacts } from '../../hooks/useContacts';
+import { countActiveFilters } from '../../lib/filterContacts';
 import { formatDate, formatDealValue } from '../../lib/formatters';
 import { useFilterStore } from '../../store/filterStore';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -28,7 +29,10 @@ const COLUMNS: Column[] = [
   { key: 'channel', width: 115, header: 'Channel' },
   { key: 'dealValue', width: 90, header: 'Deal value' },
   { key: 'lastContacted', width: 110, header: 'Last contacted' },
+  { key: 'lastCommNote', width: 200, header: 'Last communication' },
   { key: 'nextFollowUp', width: 110, header: 'Next follow-up' },
+  { key: 'productPurchased', width: 140, header: 'Product purchased' },
+  { key: 'productInquired', width: 140, header: 'Product inquired' },
   { key: 'previousClient', width: 110, header: 'Previous client' },
   { key: 'marketingConsent', width: 130, header: 'Consent' },
   { key: 'owner', width: 100, header: 'Owner' },
@@ -48,8 +52,14 @@ function renderDataCell(column: Column, contact: Contact, zebra: boolean) {
       return <TableCell key={column.key} type="text" width={column.width} label={formatDealValue(contact.dealValueUsd)} zebra={zebra} />;
     case 'lastContacted':
       return <TableCell key={column.key} type="text" width={column.width} label={formatDate(contact.lastContactedAt)} zebra={zebra} />;
+    case 'lastCommNote':
+      return <TableCell key={column.key} type="text" width={column.width} label={contact.lastCommunicationNote ?? '—'} zebra={zebra} />;
     case 'nextFollowUp':
       return <TableCell key={column.key} type="text" width={column.width} label={formatDate(contact.nextFollowUpAt)} zebra={zebra} />;
+    case 'productPurchased':
+      return <TableCell key={column.key} type="text" width={column.width} label={contact.lastProductPurchased ?? '—'} zebra={zebra} />;
+    case 'productInquired':
+      return <TableCell key={column.key} type="text" width={column.width} label={contact.lastProductInquired ?? '—'} zebra={zebra} />;
     case 'previousClient':
       return (
         <TableCell
@@ -95,7 +105,7 @@ export default function ContactsTableScreen() {
   const effectiveStatus = preview === 'loading' ? 'loading' : preview === 'error' ? 'error' : preview === 'empty' ? 'ready' : status;
   const effectiveContacts = preview === 'empty' ? [] : contacts;
   const effectiveTotal = preview === 'empty' ? 0 : allContacts.length;
-  const hasActiveFilters = JSON.stringify(filters) !== JSON.stringify({ stages: [], channels: [], previousClient: 'any', marketingConsent: 'any' });
+  const hasActiveFilters = countActiveFilters(filters) > 0;
 
   const headerHScrollRef = useRef<ScrollView>(null);
   const bodyWidth = useMemo(() => COLUMNS.reduce((sum, c) => sum + c.width, 0), []);

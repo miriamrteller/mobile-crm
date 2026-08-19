@@ -24,7 +24,7 @@ separate written agreement between the parties.*
 
 ```
 npm install
-npm test              # 33 unit tests (filters, grouping, tokens, provider/contract)
+npm test              # 39 unit tests (filters, grouping, tokens, provider/contract)
 npm run check         # typecheck + lint + tests
 npm run web           # dev server, demo data
 npm run mock:contacts # + npm run web:remote  → full remote-mode chain locally
@@ -38,7 +38,9 @@ Native builds follow standard Expo tooling (`npx expo run:ios` / `run:android` o
 - **Read-only.** The app displays contacts; it does not create or mutate anything.
 - **No built-in auth.** The endpoint sits behind *your* session mechanism (see INTEGRATION.md).
 - **Fields Morning cannot source** (`stage`, `channel`, `marketingConsent`, `nextFollowUpAt`)
-  arrive as `null` and render as em-dashes until v2.
+  arrive as `null` and render as em-dashes until v2. The product-history fields
+  (`lastProductPurchased`, `lastProductInquired`, `lastCommunicationNote`) **are** sourceable from
+  Morning documents — see INTEGRATION.md for the mapping.
 - **Follow-on phases available:** v2 — CRM-owned overlay store (pipeline stage, notes, follow-ups
   keyed to your client ids); v3 — invoice creation from a contact via Morning's API.
 - **Known gaps stated plainly:** no usability testing has been performed on the interaction

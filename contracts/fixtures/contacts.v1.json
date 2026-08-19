@@ -16,7 +16,10 @@
       "previousClient": false,
       "marketingConsent": true,
       "owner": "T. Achebe",
-      "note": "Asked for updated pricing tiers"
+      "note": "Asked for updated pricing tiers",
+      "lastCommunicationNote": "Sent the pricing-tiers PDF; reviewing with ops",
+      "lastProductPurchased": null,
+      "lastProductInquired": "Growth plan"
     },
     {
       "id": "fx-2",
@@ -33,7 +36,10 @@
       "previousClient": false,
       "marketingConsent": true,
       "owner": "T. Achebe",
-      "note": "Long name + long company edge case for truncation"
+      "note": "Long name + long company edge case for truncation",
+      "lastCommunicationNote": "Answered their security questionnaire",
+      "lastProductPurchased": null,
+      "lastProductInquired": "Annual license"
     },
     {
       "id": "fx-3",
@@ -50,7 +56,10 @@
       "previousClient": false,
       "marketingConsent": false,
       "owner": "R. Singh",
-      "note": null
+      "note": null,
+      "lastCommunicationNote": null,
+      "lastProductPurchased": null,
+      "lastProductInquired": null
     },
     {
       "id": "fx-4",
@@ -67,7 +76,10 @@
       "previousClient": false,
       "marketingConsent": false,
       "owner": "R. Singh",
-      "note": "Non-alphabetic leading character — A-Z index \"#\" bucket"
+      "note": "Non-alphabetic leading character — A-Z index \"#\" bucket",
+      "lastCommunicationNote": null,
+      "lastProductPurchased": null,
+      "lastProductInquired": "Starter plan"
     },
     {
       "id": "fx-5",
@@ -84,7 +96,10 @@
       "previousClient": true,
       "marketingConsent": false,
       "owner": "T. Achebe",
-      "note": "Zero-value deal edge case"
+      "note": "Zero-value deal edge case",
+      "lastCommunicationNote": "Renewal signed at no additional cost this cycle",
+      "lastProductPurchased": "Annual license",
+      "lastProductInquired": null
     },
     {
       "id": "fx-6",
@@ -101,7 +116,10 @@
       "previousClient": false,
       "marketingConsent": true,
       "owner": "R. Singh",
-      "note": "Accented name — diacritics in the A-Z index"
+      "note": "Accented name — diacritics in the A-Z index",
+      "lastCommunicationNote": "Proposal sent — finance is reviewing",
+      "lastProductPurchased": null,
+      "lastProductInquired": "Annual license"
     },
     {
       "id": "fx-7",
@@ -118,7 +136,10 @@
       "previousClient": false,
       "marketingConsent": true,
       "owner": "R. Singh",
-      "note": "Lowercase name — index case-insensitivity"
+      "note": "Lowercase name — index case-insensitivity",
+      "lastCommunicationNote": "Went quiet after the second call",
+      "lastProductPurchased": null,
+      "lastProductInquired": "Starter plan"
     },
     {
       "id": "fx-8",
@@ -135,7 +156,10 @@
       "previousClient": true,
       "marketingConsent": true,
       "owner": "T. Achebe",
-      "note": "Signed — onboarding kicked off"
+      "note": "Signed — onboarding kicked off",
+      "lastCommunicationNote": "Kickoff call booked with onboarding",
+      "lastProductPurchased": "Annual license",
+      "lastProductInquired": null
     }
   ]
 }

@@ -9,6 +9,8 @@ interface FilterStore {
   toggleChannel: (channel: Channel) => void;
   setPreviousClient: (state: TriState) => void;
   setMarketingConsent: (state: TriState) => void;
+  toggleProductPurchased: (product: string) => void;
+  toggleProductInquired: (product: string) => void;
   reset: () => void;
 }
 
@@ -24,5 +26,9 @@ export const useFilterStore = create<FilterStore>((set) => ({
     set((s) => ({ filters: { ...s.filters, channels: toggleInList(s.filters.channels, channel) } })),
   setPreviousClient: (state) => set((s) => ({ filters: { ...s.filters, previousClient: state } })),
   setMarketingConsent: (state) => set((s) => ({ filters: { ...s.filters, marketingConsent: state } })),
+  toggleProductPurchased: (product) =>
+    set((s) => ({ filters: { ...s.filters, productsPurchased: toggleInList(s.filters.productsPurchased, product) } })),
+  toggleProductInquired: (product) =>
+    set((s) => ({ filters: { ...s.filters, productsInquired: toggleInList(s.filters.productsInquired, product) } })),
   reset: () => set({ filters: EMPTY_FILTERS }),
 }));

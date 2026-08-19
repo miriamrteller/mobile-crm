@@ -37,7 +37,10 @@ fixture [`contracts/fixtures/contacts.v1.json`](contracts/fixtures/contacts.v1.j
 | `previousClient` | boolean | |
 | `marketingConsent` | boolean | |
 | `owner` | string | account owner display name |
-| `note` | string \| null | one-line note shown in the row |
+| `note` | string \| null | pinned one-line note shown in the row |
+| `lastCommunicationNote` | string \| null | what the most recent touchpoint said (distinct from `note`) |
+| `lastProductPurchased` | string \| null | display name of the most recent purchased product/service |
+| `lastProductInquired` | string \| null | display name of the most recent product/service asked about |
 
 Rules the app enforces:
 
@@ -92,6 +95,11 @@ the public Morning API reference; verify against your account.*
   `phone`. Via `POST /documents/search` per client: open/total amounts → `dealValueUsd`, most recent
   document date → `lastContactedAt` (document statuses: 0 Open, 1 Closed; types: 305 Tax Invoice,
   320 Tax Invoice+Receipt, 400 Receipt…).
+- **Product fields are sourceable from documents**: `lastProductPurchased` from the first `income`
+  line item of the most recent paid/closed invoice-type document (305/320/400);
+  `lastProductInquired` from the most recent **Price Quote** (document type 10) line item — a quote
+  is Morning's native representation of an inquiry. `lastCommunicationNote` can map from the most
+  recent document's `remarks` if your team uses them, else `null`.
 - **Not sourceable from Morning** (no equivalent concept): `stage`, `channel`, `marketingConsent`,
   `nextFollowUpAt` → send `null` (booleans: `previousClient` can be derived from document history;
   `marketingConsent` should be `false` unless you track consent elsewhere). v2 of this product adds
