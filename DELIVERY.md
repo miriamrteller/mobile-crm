@@ -8,7 +8,12 @@ separate written agreement between the parties.*
 
 1. **The application source** — this repository. React Native (Expo SDK 57), TypeScript strict,
    expo-router. Runs as an embeddable static web build and as a native iOS/Android app from the
-   same codebase.
+   same codebase. Capabilities: three views (grouped list with six group-by modes, sortable
+   14-column table with a show/hide/reorder column manager, A–Z directory), faceted filters +
+   free-text search (case- and diacritic-insensitive), currency-aware amounts driven by the data
+   contract, light/dark theming, and two build-time layout modes (responsive product layout, or a
+   centered phone-frame demo presentation). Dev-only affordances (state simulator, demo currency
+   picker) render exclusively in demo-data builds — integrated builds never show them.
 2. **The integration contract** — [`INTEGRATION.md`](INTEGRATION.md) plus
    [`contracts/contact.v1.ts`](contracts/contact.v1.ts) and the golden fixture. Your team
    implements one `GET` endpoint; the app plugs in via env config. Includes informational guidance
@@ -24,7 +29,7 @@ separate written agreement between the parties.*
 
 ```
 npm install
-npm test              # 39 unit tests (filters, grouping, tokens, provider/contract)
+npm test              # 65 unit tests (filters, grouping, sort, search, tokens, columns, provider/contract)
 npm run check         # typecheck + lint + tests
 npm run web           # dev server, demo data
 npm run mock:contacts # + npm run web:remote  → full remote-mode chain locally

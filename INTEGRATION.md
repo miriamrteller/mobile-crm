@@ -48,6 +48,13 @@ require a server-normalized amount, because sorting mixed currencies by face val
 | `lastProductPurchased` | string \| null | display name of the most recent purchased product/service |
 | `lastProductInquired` | string \| null | display name of the most recent product/service asked about |
 
+What the app does with this data: groups by last contacted, next follow-up (overdue/today/this
+week/later/none), stage, channel, company, and product purchased; filters on stage, channel,
+previous-client, consent, and both product fields (chips derived from your values — no catalog
+registration); free-text search over name/company/email/phone/notes; per-column sorting with
+nulls last. All client-side in v1; server-side delegation via query parameters is the contract-v2
+path.
+
 Rules the app enforces:
 
 - The app **validates every response** against the schema. A mismatch (including a different

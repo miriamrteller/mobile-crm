@@ -8,13 +8,25 @@ import { useTheme } from '../theme/ThemeProvider';
 export function SearchBox() {
   const { tokens } = useTheme();
   const { searchQuery, setSearchQuery } = useFilterStore();
+  const [focused, setFocused] = React.useState(false);
 
   return (
     <View style={styles.wrap}>
-      <View style={[styles.box, { backgroundColor: tokens.surfaceContainerHigh }]}>
+      {/* The native outline is replaced, never just removed: the box carries a
+          visible 1.5px primary border while the input has focus, so keyboard
+          users always see where they are. Border width is constant to avoid
+          layout shift. */}
+      <View
+        style={[
+          styles.box,
+          { backgroundColor: tokens.surfaceContainerHigh, borderColor: focused ? tokens.primary : 'transparent' },
+        ]}
+      >
         <TextInput
           value={searchQuery}
           onChangeText={setSearchQuery}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           placeholder="Search name, company, email, notes…"
           placeholderTextColor={tokens.onSurfaceMuted}
           accessibilityLabel="Search contacts"
@@ -52,6 +64,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 10,
+    borderWidth: 1.5,
     paddingHorizontal: 12,
   },
   input: {

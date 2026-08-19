@@ -29,8 +29,7 @@
       "expo-router"
     ],
     "experiments": {
-      "typedRoutes": true,
-      "baseUrl": "/crm"
+      "typedRoutes": true
     }
   }
 }
