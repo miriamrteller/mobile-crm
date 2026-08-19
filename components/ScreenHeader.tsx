@@ -1,5 +1,5 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { countActiveFilters, type ContactFilters } from '../lib/filterContacts';
 import { useTheme } from '../theme/ThemeProvider';
@@ -18,8 +18,29 @@ export function ScreenHeader({ title, totalCount, shownCount, filters, onOpenFil
   const { tokens } = useTheme();
   const activeCount = countActiveFilters(filters);
 
+  // Screen-reader announcement when search/filters change the result count.
+  // Debounced so typing in the search box doesn't announce every keystroke;
+  // the first render is skipped (the visible header already gives context).
+  const [announced, setAnnounced] = useState('');
+  const isFirstCount = useRef(true);
+  useEffect(() => {
+    if (isFirstCount.current) {
+      isFirstCount.current = false;
+      return;
+    }
+    const message = `${shownCount} of ${totalCount} contacts shown`;
+    const timer = setTimeout(() => {
+      setAnnounced(message);
+      if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(message);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [shownCount, totalCount]);
+
   return (
     <View style={styles.row}>
+      <View accessibilityLiveRegion="polite" style={styles.liveRegion}>
+        <Text>{announced}</Text>
+      </View>
       <View>
         <Text accessibilityRole="header" style={[styles.title, { color: tokens.onSurface }]}>
           {title}
@@ -50,6 +71,15 @@ export function ScreenHeader({ title, totalCount, shownCount, filters, onOpenFil
 }
 
 const styles = StyleSheet.create({
+  // Present for assistive tech, invisible to sighted users. Kept in-flow
+  // (1px, clipped) rather than display:none so aria-live keeps firing.
+  liveRegion: {
+    position: 'absolute',
+    width: 1,
+    height: 1,
+    overflow: 'hidden',
+    opacity: 0,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { IS_DEMO_DATA } from '../lib/contactsProvider';
+import { FocusScope } from './FocusScope';
 import { useCurrencyStore } from '../store/currencyStore';
 import { PHONE_FRAME_MAX_WIDTH } from '../theme/layout';
 import { useTheme } from '../theme/ThemeProvider';
@@ -43,7 +44,7 @@ export function PreviewStateMenu({ value, onChange }: { value: PreviewState; onC
         <Pressable style={styles.backdrop} accessibilityLabel="Close" accessibilityRole="button" onPress={() => setOpen(false)} />
         {/* Anchor the dropdown inside the web demo's phone frame, not the viewport edge. */}
         <View pointerEvents="box-none" style={styles.frameAnchor}>
-        <View style={styles.menuWrap}>
+        <FocusScope onEscape={() => setOpen(false)} style={styles.menuWrap}>
           <View
             accessibilityRole="radiogroup"
             style={[styles.menu, { backgroundColor: tokens.surfaceContainerLowest, borderColor: tokens.outlineVariant }]}
@@ -89,7 +90,7 @@ export function PreviewStateMenu({ value, onChange }: { value: PreviewState; onC
               );
             })}
           </View>
-        </View>
+        </FocusScope>
         </View>
       </Modal>
     </>

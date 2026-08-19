@@ -4,6 +4,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { COLUMN_BY_KEY } from '../lib/tableColumns';
 import { useColumnStore } from '../store/columnStore';
 import { useTheme } from '../theme/ThemeProvider';
+import { FocusScope } from './FocusScope';
 import { Sheet } from './Sheet';
 
 interface Props {
@@ -24,7 +25,7 @@ export function ColumnManagerSheet({ visible, onClose }: Props) {
         style={[styles.backdrop, { backgroundColor: tokens.scrim, opacity: 0.4 }]}
         onPress={onClose}
       />
-      <View style={styles.sheetContainer}>
+      <FocusScope onEscape={onClose} style={styles.sheetContainer}>
         <Sheet variant="filter">
           <View style={styles.titleRow}>
             <Text accessibilityRole="header" style={[styles.title, { color: tokens.onSurface }]}>
@@ -102,7 +103,7 @@ export function ColumnManagerSheet({ visible, onClose }: Props) {
             <Text style={[styles.doneLabel, { color: tokens.onPrimary }]}>Done</Text>
           </Pressable>
         </Sheet>
-      </View>
+      </FocusScope>
     </Modal>
   );
 }

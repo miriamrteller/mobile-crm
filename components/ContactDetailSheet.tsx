@@ -7,6 +7,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import type { Contact } from '../types/contact';
 import { Avatar } from './Avatar';
 import { Button } from './Button';
+import { FocusScope } from './FocusScope';
 import { Sheet } from './Sheet';
 import { StagePill } from './StagePill';
 import { TagPill } from './TagPill';
@@ -44,6 +45,7 @@ export function ContactDetailSheet({ contact, onClose }: Props) {
         onPress={onClose}
       />
       {contact && (
+        <FocusScope onEscape={onClose}>
         <Sheet variant="detail">
           <View style={styles.header}>
             <Avatar name={contact.name} size="lg" />
@@ -89,6 +91,7 @@ export function ContactDetailSheet({ contact, onClose }: Props) {
             <Button label="Send follow-up" variant="primary" />
           </View>
         </Sheet>
+        </FocusScope>
       )}
     </Modal>
   );

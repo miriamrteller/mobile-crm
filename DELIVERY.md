@@ -54,9 +54,14 @@ Native builds follow standard Expo tooling (`npx expo run:ios` / `run:android` o
 
 ## Accessibility
 
-WCAG AA contrast is enforced at the token level and was measured on the shipped web build
-(automated scan of every rendered text node, light and dark: 0 failures). Screen-reader roles and
-labels throughout; 48dp touch targets; color never carries meaning alone.
+WCAG AA contrast is enforced at the token level and measured on the shipped web build — default
+screens and open sheet states, light and dark: 0 failures. Keyboard support on web: modal sheets
+trap Tab, close on Escape, and restore focus to the opening control; the search field carries a
+visible focus indicator. Result-count changes from search/filtering are announced to screen
+readers (polite live region; VoiceOver announcements on iOS). Roles, labels and states throughout
+(sort buttons announce direction, filter chips are stateful checkboxes); 48dp touch targets;
+color never carries meaning alone. Known remaining gap, stated plainly: no usability testing has
+been performed with assistive-technology users.
 
 ## Support & contact
 

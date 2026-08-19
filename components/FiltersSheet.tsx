@@ -7,6 +7,7 @@ import { useFilterStore } from '../store/filterStore';
 import { useTheme } from '../theme/ThemeProvider';
 import type { Channel, Contact, Stage } from '../types/contact';
 import { FilterChip } from './FilterChip';
+import { FocusScope } from './FocusScope';
 import { Sheet } from './Sheet';
 
 const STAGES: Stage[] = ['New', 'Contacted', 'Qualified', 'Proposal', 'Won', 'Lost'];
@@ -33,7 +34,7 @@ export function FiltersSheet({ visible, onClose, allContacts }: Props) {
         style={[styles.backdrop, { backgroundColor: tokens.scrim, opacity: 0.4 }]}
         onPress={onClose}
       />
-      <View style={styles.sheetContainer}>
+      <FocusScope onEscape={onClose} style={styles.sheetContainer}>
         <Sheet variant="filter">
           <View style={styles.titleRow}>
             <Text accessibilityRole="header" style={[styles.title, { color: tokens.onSurface }]}>
@@ -95,7 +96,7 @@ export function FiltersSheet({ visible, onClose, allContacts }: Props) {
             <Text style={[styles.applyLabel, { color: tokens.onPrimary }]}>Show {matchCount} contacts</Text>
           </Pressable>
         </Sheet>
-      </View>
+      </FocusScope>
     </Modal>
   );
 }
