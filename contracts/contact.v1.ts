@@ -43,6 +43,9 @@ export const contactSchemaV1 = z.object({
   marketingConsent: z.boolean(),
   owner: z.string(),
   note: z.string().nullable(),
+  lastCommunicationNote: z.string().nullable(),
+  lastProductPurchased: z.string().nullable(),
+  lastProductInquired: z.string().nullable(),
 }) satisfies z.ZodType<Contact>;
 
 export const contactsResponseSchemaV1 = z.object({

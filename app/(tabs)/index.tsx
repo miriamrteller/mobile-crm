@@ -10,14 +10,18 @@ import { ScreenHeader } from '../../components/ScreenHeader';
 import { SegmentedSwitcher } from '../../components/SegmentedSwitcher';
 import { SkeletonRow } from '../../components/SkeletonRow';
 import { useContacts } from '../../hooks/useContacts';
+import { countActiveFilters } from '../../lib/filterContacts';
 import { groupContacts, type GroupBy } from '../../lib/groupContacts';
 import { useFilterStore } from '../../store/filterStore';
 import { useTheme } from '../../theme/ThemeProvider';
 
 const GROUP_OPTIONS: { key: GroupBy; label: string }[] = [
   { key: 'lastContacted', label: 'Last contacted' },
+  { key: 'nextFollowUp', label: 'Next follow-up' },
   { key: 'stage', label: 'Stage' },
+  { key: 'channel', label: 'Channel' },
   { key: 'company', label: 'Company' },
+  { key: 'productPurchased', label: 'Product' },
 ];
 
 export default function ContactListScreen() {
@@ -34,7 +38,7 @@ export default function ContactListScreen() {
   const effectiveTotal = preview === 'empty' ? 0 : allContacts.length;
 
   const sections = useMemo(() => groupContacts(effectiveContacts, groupBy), [effectiveContacts, groupBy]);
-  const hasActiveFilters = JSON.stringify(filters) !== JSON.stringify({ stages: [], channels: [], previousClient: 'any', marketingConsent: 'any' });
+  const hasActiveFilters = countActiveFilters(filters) > 0;
 
   return (
     <View style={[styles.container, { backgroundColor: tokens.surfaceContainerLowest }]}>

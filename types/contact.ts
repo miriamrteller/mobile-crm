@@ -18,4 +18,8 @@ export interface Contact {
   marketingConsent: boolean;
   owner: string;
   note: string | null;
+  /** What the most recent touchpoint said — distinct from `note`, which is a pinned free-form note. */
+  lastCommunicationNote: string | null;
+  lastProductPurchased: string | null;
+  lastProductInquired: string | null;
 }
