@@ -1,6 +1,7 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
+import { ColumnManagerSheet } from '../../components/ColumnManagerSheet';
 import { ContactDetailSheet } from '../../components/ContactDetailSheet';
 import { FiltersSheet } from '../../components/FiltersSheet';
 import { ListStatus } from '../../components/ListStatus';
@@ -10,66 +11,43 @@ import { SearchBox } from '../../components/SearchBox';
 import { SkeletonRow } from '../../components/SkeletonRow';
 import { TableCell } from '../../components/TableCell';
 import { useContacts } from '../../hooks/useContacts';
+import { useIsDesktop } from '../../hooks/useIsDesktop';
+import { resolveColumnWidths, resolveVisibleColumns } from '../../lib/columnPrefs';
 import { countActiveFilters } from '../../lib/filterContacts';
 import { formatDate, formatDealValue } from '../../lib/formatters';
 import { nextSortState, sortContacts, type SortState } from '../../lib/sortContacts';
+import { NAME_WIDTH, type TableColumn } from '../../lib/tableColumns';
+import { useColumnStore } from '../../store/columnStore';
 import { useFilterStore } from '../../store/filterStore';
 import { useTheme } from '../../theme/ThemeProvider';
 import type { Contact } from '../../types/contact';
 
-const NAME_WIDTH = 150;
-
-interface Column {
-  key: string;
-  width: number;
-  header: string;
-  /** Contact field this column sorts on; absent = not sortable (the action column). */
-  sortField?: keyof Contact;
-}
-
-const COLUMNS: Column[] = [
-  { key: 'company', width: 130, header: 'Company', sortField: 'company' },
-  { key: 'stage', width: 105, header: 'Stage', sortField: 'stage' },
-  { key: 'channel', width: 115, header: 'Channel', sortField: 'channel' },
-  { key: 'dealValue', width: 90, header: 'Deal value', sortField: 'dealValueUsd' },
-  { key: 'lastContacted', width: 110, header: 'Last contacted', sortField: 'lastContactedAt' },
-  { key: 'lastCommNote', width: 200, header: 'Last communication', sortField: 'lastCommunicationNote' },
-  { key: 'nextFollowUp', width: 110, header: 'Next follow-up', sortField: 'nextFollowUpAt' },
-  { key: 'productPurchased', width: 140, header: 'Product purchased', sortField: 'lastProductPurchased' },
-  { key: 'productInquired', width: 140, header: 'Product inquired', sortField: 'lastProductInquired' },
-  { key: 'previousClient', width: 110, header: 'Previous client', sortField: 'previousClient' },
-  { key: 'marketingConsent', width: 130, header: 'Consent', sortField: 'marketingConsent' },
-  { key: 'owner', width: 100, header: 'Owner', sortField: 'owner' },
-  { key: 'note', width: 220, header: 'Note', sortField: 'note' },
-  { key: 'action', width: 44, header: '' },
-];
-
-function renderDataCell(column: Column, contact: Contact, zebra: boolean) {
+function renderDataCell(column: TableColumn, width: number, contact: Contact, zebra: boolean) {
   switch (column.key) {
     case 'company':
-      return <TableCell key={column.key} type="text" width={column.width} label={contact.company ?? '—'} zebra={zebra} />;
+      return <TableCell key={column.key} type="text" width={width} label={contact.company ?? '—'} zebra={zebra} />;
     case 'stage':
-      return <TableCell key={column.key} type="pill" width={column.width} stage={contact.stage} zebra={zebra} />;
+      return <TableCell key={column.key} type="pill" width={width} stage={contact.stage} zebra={zebra} />;
     case 'channel':
-      return <TableCell key={column.key} type="dotText" width={column.width} channel={contact.channel} label={contact.channel} zebra={zebra} />;
+      return <TableCell key={column.key} type="dotText" width={width} channel={contact.channel} label={contact.channel} zebra={zebra} />;
     case 'dealValue':
-      return <TableCell key={column.key} type="text" width={column.width} label={formatDealValue(contact.dealValueUsd)} zebra={zebra} />;
+      return <TableCell key={column.key} type="text" width={width} label={formatDealValue(contact.dealValueUsd)} zebra={zebra} />;
     case 'lastContacted':
-      return <TableCell key={column.key} type="text" width={column.width} label={formatDate(contact.lastContactedAt)} zebra={zebra} />;
+      return <TableCell key={column.key} type="text" width={width} label={formatDate(contact.lastContactedAt)} zebra={zebra} />;
     case 'lastCommNote':
-      return <TableCell key={column.key} type="text" width={column.width} label={contact.lastCommunicationNote ?? '—'} zebra={zebra} />;
+      return <TableCell key={column.key} type="text" width={width} label={contact.lastCommunicationNote ?? '—'} zebra={zebra} />;
     case 'nextFollowUp':
-      return <TableCell key={column.key} type="text" width={column.width} label={formatDate(contact.nextFollowUpAt)} zebra={zebra} />;
+      return <TableCell key={column.key} type="text" width={width} label={formatDate(contact.nextFollowUpAt)} zebra={zebra} />;
     case 'productPurchased':
-      return <TableCell key={column.key} type="text" width={column.width} label={contact.lastProductPurchased ?? '—'} zebra={zebra} />;
+      return <TableCell key={column.key} type="text" width={width} label={contact.lastProductPurchased ?? '—'} zebra={zebra} />;
     case 'productInquired':
-      return <TableCell key={column.key} type="text" width={column.width} label={contact.lastProductInquired ?? '—'} zebra={zebra} />;
+      return <TableCell key={column.key} type="text" width={width} label={contact.lastProductInquired ?? '—'} zebra={zebra} />;
     case 'previousClient':
       return (
         <TableCell
           key={column.key}
           type="pillCaption"
-          width={column.width}
+          width={width}
           tagLabel={contact.previousClient ? 'Yes' : 'No'}
           tagTone={contact.previousClient ? 'success' : 'neutral'}
           showCaption={false}
@@ -81,7 +59,7 @@ function renderDataCell(column: Column, contact: Contact, zebra: boolean) {
         <TableCell
           key={column.key}
           type="pillCaption"
-          width={column.width}
+          width={width}
           tagLabel={contact.marketingConsent ? 'Opted in' : 'Not opted in'}
           tagTone={contact.marketingConsent ? 'success' : 'neutral'}
           showCaption={false}
@@ -89,12 +67,12 @@ function renderDataCell(column: Column, contact: Contact, zebra: boolean) {
         />
       );
     case 'owner':
-      return <TableCell key={column.key} type="text" width={column.width} label={contact.owner} zebra={zebra} />;
+      return <TableCell key={column.key} type="text" width={width} label={contact.owner} zebra={zebra} />;
     case 'note':
-      return <TableCell key={column.key} type="text" width={column.width} label={contact.note ?? '—'} zebra={zebra} />;
+      return <TableCell key={column.key} type="text" width={width} label={contact.note ?? '—'} zebra={zebra} />;
     case 'action':
     default:
-      return <TableCell key={column.key} type="action" width={column.width} zebra={zebra} />;
+      return <TableCell key={column.key} type="action" width={width} zebra={zebra} />;
   }
 }
 
@@ -102,9 +80,19 @@ export default function ContactsTableScreen() {
   const { tokens, colorScheme } = useTheme();
   const [preview, setPreview] = useState<PreviewState>('auto');
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [columnsOpen, setColumnsOpen] = useState(false);
   const [detailContact, setDetailContact] = useState<Contact | null>(null);
   const { filters, reset } = useFilterStore();
   const { status, allContacts, contacts, retry } = useContacts(preview === 'error');
+  const isDesktop = useIsDesktop();
+  const { width: windowWidth } = useWindowDimensions();
+
+  // Persisted column prefs load AFTER first paint so SSR markup and the first
+  // client render agree (same hydration rule as the theme).
+  const { prefs, hydrate } = useColumnStore();
+  useEffect(() => {
+    hydrate();
+  }, [hydrate]);
 
   const effectiveStatus = preview === 'loading' ? 'loading' : preview === 'error' ? 'error' : preview === 'empty' ? 'ready' : status;
   const effectiveContacts = preview === 'empty' ? [] : contacts;
@@ -112,13 +100,29 @@ export default function ContactsTableScreen() {
   const hasActiveFilters = countActiveFilters(filters) > 0;
 
   const headerHScrollRef = useRef<ScrollView>(null);
-  const bodyWidth = useMemo(() => COLUMNS.reduce((sum, c) => sum + c.width, 0), []);
+  const visibleColumns = useMemo(() => resolveVisibleColumns(prefs), [prefs]);
+  // Desktop flex-fill: surplus viewport width flows to the flexWeight columns.
+  const columnWidths = useMemo(
+    () => resolveColumnWidths(visibleColumns, isDesktop ? windowWidth - NAME_WIDTH : 0),
+    [visibleColumns, isDesktop, windowWidth]
+  );
+  const widthOf = (column: TableColumn) => columnWidths.get(column.key) ?? column.width;
+  const bodyWidth = useMemo(
+    () => visibleColumns.reduce((sum, c) => sum + (columnWidths.get(c.key) ?? c.width), 0),
+    [visibleColumns, columnWidths]
+  );
   const [sort, setSort] = useState<SortState | null>(null);
-  const sortedContacts = useMemo(() => sortContacts(effectiveContacts, sort), [effectiveContacts, sort]);
+  // A sort on a hidden column would invisibly reorder rows — suspend it until
+  // the column is shown again (the Name column is always visible).
+  const activeSort = useMemo(() => {
+    if (!sort || sort.field === 'name') return sort;
+    return visibleColumns.some((c) => c.sortField === sort.field) ? sort : null;
+  }, [sort, visibleColumns]);
+  const sortedContacts = useMemo(() => sortContacts(effectiveContacts, activeSort), [effectiveContacts, activeSort]);
   const toggleSort = (field: keyof Contact) => setSort((s) => nextSortState(s, field));
-  const directionFor = (field: keyof Contact) => (sort?.field === field ? sort.direction : null);
+  const directionFor = (field: keyof Contact) => (activeSort?.field === field ? activeSort.direction : null);
   const sortLabel = (header: string, field: keyof Contact) =>
-    `Sort by ${header}${sort?.field === field ? `, currently ${sort.direction === 'asc' ? 'ascending' : 'descending'}` : ''}`;
+    `Sort by ${header}${activeSort?.field === field ? `, currently ${activeSort.direction === 'asc' ? 'ascending' : 'descending'}` : ''}`;
   // Elevation cue on the frozen column once the body pane is scrolled. Shadows
   // barely register on dark surfaces, so dark mode pairs a stronger black
   // shadow with a hairline light edge instead of a "light shadow" (which would
@@ -150,7 +154,20 @@ export default function ContactsTableScreen() {
         shownCount={effectiveContacts.length}
         filters={filters}
         onOpenFilters={() => setFiltersOpen(true)}
-        rightExtra={<PreviewStateMenu value={preview} onChange={setPreview} />}
+        rightExtra={
+          <>
+            <PreviewStateMenu value={preview} onChange={setPreview} />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Column settings"
+              onPress={() => setColumnsOpen(true)}
+              hitSlop={8}
+              style={({ pressed }) => [styles.columnsButton, { borderColor: tokens.outlineVariant }, pressed && { opacity: 0.8 }]}
+            >
+              <Text style={[styles.columnsLabel, { color: tokens.onSurface }]}>Columns</Text>
+            </Pressable>
+          </>
+        }
       />
       <SearchBox />
 
@@ -194,11 +211,11 @@ export default function ContactsTableScreen() {
             </View>
             <ScrollView ref={headerHScrollRef} style={styles.headerHScroll} horizontal scrollEnabled={false} showsHorizontalScrollIndicator={false}>
               <View style={[styles.row, { width: bodyWidth }]}>
-                {COLUMNS.map((c) => (
+                {visibleColumns.map((c) => (
                   <TableCell
                     key={c.key}
                     type="header"
-                    width={c.width}
+                    width={widthOf(c)}
                     label={c.header}
                     sortDirection={c.sortField ? directionFor(c.sortField) : null}
                     onPress={c.sortField ? () => toggleSort(c.sortField!) : undefined}
@@ -245,7 +262,7 @@ export default function ContactsTableScreen() {
                       accessibilityLabel={`Open details for ${contact.name}`}
                       onPress={() => setDetailContact(contact)}
                     >
-                      {COLUMNS.map((column) => renderDataCell(column, contact, i % 2 === 1))}
+                      {visibleColumns.map((column) => renderDataCell(column, widthOf(column), contact, i % 2 === 1))}
                     </Pressable>
                   ))}
                 </View>
@@ -256,6 +273,7 @@ export default function ContactsTableScreen() {
       )}
 
       <FiltersSheet visible={filtersOpen} onClose={() => setFiltersOpen(false)} allContacts={allContacts} />
+      <ColumnManagerSheet visible={columnsOpen} onClose={() => setColumnsOpen(false)} />
       <ContactDetailSheet contact={detailContact} onClose={() => setDetailContact(null)} />
     </View>
   );
@@ -290,5 +308,17 @@ const styles = StyleSheet.create({
   },
   bodyHScroll: {
     flex: 1,
+  },
+  columnsButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 32,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  columnsLabel: {
+    fontSize: 12,
+    fontWeight: '600',
   },
 });
