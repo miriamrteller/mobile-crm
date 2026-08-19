@@ -47,6 +47,7 @@ require a server-normalized amount, because sorting mixed currencies by face val
 | `lastCommunicationNote` | string \| null | what the most recent touchpoint said (distinct from `note`) |
 | `lastProductPurchased` | string \| null | display name of the most recent purchased product/service |
 | `lastProductInquired` | string \| null | display name of the most recent product/service asked about |
+| `kind` | `"lead" \| "client"` *(optional)* | additive v1 field: pipeline lead vs established client; omit if the backend doesn't distinguish |
 
 What the app does with this data: groups by last contacted, next follow-up (overdue/today/this
 week/later/none), stage, channel, company, and product purchased; filters on stage, channel,

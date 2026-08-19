@@ -14,13 +14,15 @@
  */
 import { z } from 'zod';
 
-import type { Channel, Contact, Stage } from '../types/contact';
+import type { Channel, Contact, ContactKind, Stage } from '../types/contact';
 
 export const CONTRACT_VERSION = 1 as const;
 
 export const stageSchemaV1 = z.enum(['New', 'Contacted', 'Qualified', 'Proposal', 'Won', 'Lost']) satisfies z.ZodType<Stage>;
 
 export const channelSchemaV1 = z.enum(['Email', 'Website', 'WhatsApp', 'LinkedIn', 'Instagram']) satisfies z.ZodType<Channel>;
+
+export const kindSchemaV1 = z.enum(['lead', 'client']) satisfies z.ZodType<ContactKind>;
 
 /**
  * Exactly the app's Contact model. Nullable fields are rendered as "—" by the
@@ -46,6 +48,12 @@ export const contactSchemaV1 = z.object({
   lastCommunicationNote: z.string().nullable(),
   lastProductPurchased: z.string().nullable(),
   lastProductInquired: z.string().nullable(),
+  /**
+   * Additive optional field (non-breaking per the versioning rule above):
+   * distinguishes pipeline leads from established clients. Absent means the
+   * backend predates the field; the app treats absent as unspecified.
+   */
+  kind: kindSchemaV1.optional(),
 }) satisfies z.ZodType<Contact>;
 
 export const contactsResponseSchemaV1 = z.object({
