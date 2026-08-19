@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { seedContacts } from '../data/seedContacts';
+import { contactsProvider } from '../lib/contactsProvider';
 import { applyFilters } from '../lib/filterContacts';
 import { useFilterStore } from '../store/filterStore';
 import type { Contact } from '../types/contact';
@@ -10,7 +10,7 @@ interface State {
   contacts: Contact[];
 }
 
-/** Simulates fetching the contact list (brief loading delay, deterministic) and applies the active filter store. */
+/** Fetches contacts through the configured provider (demo seed data or a remote contract endpoint) and applies the active filter store. */
 export function useContacts(simulateError = false) {
   const { filters } = useFilterStore();
   const [state, setState] = useState<State>({ status: 'loading', contacts: [] });
@@ -19,17 +19,25 @@ export function useContacts(simulateError = false) {
   useEffect(() => {
     let cancelled = false;
     setState((s) => ({ ...s, status: 'loading' }));
-    const timer = setTimeout(() => {
-      if (cancelled) return;
-      if (simulateError) {
-        setState({ status: 'error', contacts: [] });
-      } else {
-        setState({ status: 'ready', contacts: seedContacts });
-      }
-    }, 400);
+    if (simulateError) {
+      const timer = setTimeout(() => {
+        if (!cancelled) setState({ status: 'error', contacts: [] });
+      }, 400);
+      return () => {
+        cancelled = true;
+        clearTimeout(timer);
+      };
+    }
+    contactsProvider
+      .fetchContacts()
+      .then((contacts) => {
+        if (!cancelled) setState({ status: 'ready', contacts });
+      })
+      .catch(() => {
+        if (!cancelled) setState({ status: 'error', contacts: [] });
+      });
     return () => {
       cancelled = true;
-      clearTimeout(timer);
     };
   }, [simulateError, attempt]);
 

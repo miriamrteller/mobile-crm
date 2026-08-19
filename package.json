@@ -15,6 +15,7 @@
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "~4.26.0",
     "react-native-web": "^0.21.2",
+    "zod": "^4.4.3",
     "zustand": "^5.0.14"
   },
   "devDependencies": {
@@ -39,7 +40,11 @@
     "test": "jest",
     "check": "npm run typecheck && npm run lint && npm test",
     "tokens:sync": "node scripts/sync-tokens.mjs",
-    "deploy:crm": "expo export --platform web && node scripts/deploy-crm.mjs"
+    "deploy:crm": "expo export --platform web && node scripts/deploy-crm.mjs",
+    "mock:contacts": "node scripts/mock-contacts-server.mjs",
+    "web:remote": "cross-env CI=1 EXPO_PUBLIC_DATA_PROVIDER=remote EXPO_PUBLIC_CONTACTS_URL=http://localhost:8090/contacts expo start --web"
   },
+  "author": "Miriam Teller <miriamrteller@gmail.com> (https://miriamrteller.com)",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true
 }
