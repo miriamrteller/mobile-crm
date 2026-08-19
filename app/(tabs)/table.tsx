@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ColumnManagerSheet } from '../../components/ColumnManagerSheet';
 import { ContactDetailSheet } from '../../components/ContactDetailSheet';
@@ -85,7 +85,6 @@ export default function ContactsTableScreen() {
   const { filters, reset } = useFilterStore();
   const { status, allContacts, contacts, retry } = useContacts(preview === 'error');
   const isDesktop = useIsDesktop();
-  const { width: windowWidth } = useWindowDimensions();
 
   // Persisted column prefs load AFTER first paint so SSR markup and the first
   // client render agree (same hydration rule as the theme).
@@ -95,16 +94,19 @@ export default function ContactsTableScreen() {
   }, [hydrate]);
 
   const effectiveStatus = preview === 'loading' ? 'loading' : preview === 'error' ? 'error' : preview === 'empty' ? 'ready' : status;
-  const effectiveContacts = preview === 'empty' ? [] : contacts;
+  const effectiveContacts = useMemo(() => (preview === 'empty' ? [] : contacts), [preview, contacts]);
   const effectiveTotal = preview === 'empty' ? 0 : allContacts.length;
   const hasActiveFilters = countActiveFilters(filters) > 0;
 
   const headerHScrollRef = useRef<ScrollView>(null);
   const visibleColumns = useMemo(() => resolveVisibleColumns(prefs), [prefs]);
-  // Desktop flex-fill: surplus viewport width flows to the flexWeight columns.
+  // Desktop flex-fill: surplus pane width flows to the flexWeight columns.
+  // The pane is MEASURED (onLayout), not derived from the window — estimates
+  // miss the vertical scrollbar and leave a sliver of horizontal overflow.
+  const [paneWidth, setPaneWidth] = useState(0);
   const columnWidths = useMemo(
-    () => resolveColumnWidths(visibleColumns, isDesktop ? windowWidth - NAME_WIDTH : 0),
-    [visibleColumns, isDesktop, windowWidth]
+    () => resolveColumnWidths(visibleColumns, isDesktop ? paneWidth : 0),
+    [visibleColumns, isDesktop, paneWidth]
   );
   const widthOf = (column: TableColumn) => columnWidths.get(column.key) ?? column.width;
   const bodyWidth = useMemo(
@@ -244,6 +246,7 @@ export default function ContactsTableScreen() {
               </View>
               <ScrollView
                 style={styles.bodyHScroll}
+                onLayout={(e) => setPaneWidth(e.nativeEvent.layout.width)}
                 horizontal
                 showsHorizontalScrollIndicator
                 scrollEventThrottle={16}
